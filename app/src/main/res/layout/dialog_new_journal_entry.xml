@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Main journal text field -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layout_journal_content"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/journal_entry_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/input_journal_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:inputType="textMultiLine|textCapSentences"
+            android:lines="5"
+            android:maxLines="12" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Optional mood tag field -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layout_mood_tag"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="@string/journal_mood_tag_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/input_mood_tag"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords"
+            android:maxLines="1" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+</LinearLayout>

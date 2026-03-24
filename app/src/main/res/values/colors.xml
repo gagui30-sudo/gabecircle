@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Primary palette — calming teal/blue-green -->
+    <color name="primary">#3A7CA5</color>
+    <color name="primary_variant">#2C6086</color>
+    <color name="on_primary">#FFFFFF</color>
+
+    <!-- Secondary palette — soft sage green -->
+    <color name="secondary">#6BAF92</color>
+    <color name="secondary_variant">#4E9073</color>
+    <color name="on_secondary">#FFFFFF</color>
+
+    <!-- Tertiary accent — muted lavender -->
+    <color name="tertiary">#8E82BF</color>
+    <color name="on_tertiary">#FFFFFF</color>
+
+    <!-- Background & surface — very light blue-grey -->
+    <color name="background">#F4F7FB</color>
+    <color name="on_background">#1A2633</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#1A2633</color>
+    <color name="surface_variant">#DDE6EF</color>
+    <color name="on_surface_variant">#4A5A6B</color>
+
+    <!-- Error state — muted rose -->
+    <color name="error">#C0576A</color>
+    <color name="on_error">#FFFFFF</color>
+
+</resources>

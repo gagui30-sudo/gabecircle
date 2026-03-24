@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Application -->
+    <string name="app_name">Circle</string>
+
+    <!-- Bottom navigation labels -->
+    <string name="nav_home">Home</string>
+    <string name="nav_check_in">Check-In</string>
+    <string name="nav_journal">Journal</string>
+
+    <!-- Home screen -->
+    <string name="home_greeting">Welcome to Circle</string>
+    <string name="home_tagline">A safe space to check in and connect.</string>
+    <string name="home_today_checkin_title">Today\'s Check-In</string>
+    <string name="home_no_checkin_yet">You haven\'t checked in yet today. Head to the Check-In tab when you\'re ready.</string>
+    <string name="home_last_mood_score">Your latest mood score: %1$d / 10</string>
+    <string name="home_shortcuts_label">Quick Links</string>
+    <string name="home_shortcut_resources">Resources</string>
+
+    <!-- Check-in screen -->
+    <string name="check_in_title">How are you feeling?</string>
+    <string name="check_in_subtitle">Your response is private unless you choose to share it.</string>
+    <string name="check_in_mood_label">Mood</string>
+    <string name="check_in_mood_value">%1$d / 10</string>
+    <string name="check_in_scale_low">1 — Struggling</string>
+    <string name="check_in_scale_high">10 — Thriving</string>
+    <string name="check_in_note_hint">Write a few words about how you\'re feeling…</string>
+    <string name="check_in_note_required">Please add a short note before submitting.</string>
+    <string name="check_in_share_label">Share with my Circle</string>
+    <string name="check_in_submit">Submit Check-In</string>
+    <string name="check_in_saved">Check-in saved!</string>
+
+    <!-- Journal screen -->
+    <string name="journal_new_entry_title">New Journal Entry</string>
+    <string name="journal_entry_hint">What\'s on your mind?</string>
+    <string name="journal_mood_tag_hint">Mood tag (e.g. Grateful, Anxious)</string>
+    <string name="journal_fab_description">Write a new journal entry</string>
+    <string name="journal_default_mood_tag">Reflective</string>
+
+    <!-- Generic actions -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+</resources>
