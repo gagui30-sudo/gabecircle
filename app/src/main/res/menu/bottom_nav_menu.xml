@@ -16,4 +16,9 @@
         android:icon="@drawable/ic_journal"
         android:title="@string/nav_journal" />
 
+    <item
+        android:id="@+id/nav_circles"
+        android:icon="@drawable/ic_circles"
+        android:title="@string/nav_circles" />
+
 </menu>

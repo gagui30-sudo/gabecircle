@@ -8,15 +8,33 @@
     <string name="nav_home">Home</string>
     <string name="nav_check_in">Check-In</string>
     <string name="nav_journal">Journal</string>
+    <string name="nav_circles">Circles</string>
 
     <!-- Home screen -->
-    <string name="home_greeting">Welcome to Circle</string>
-    <string name="home_tagline">A safe space to check in and connect.</string>
+    <string name="home_greeting">Good morning!</string>
+    <string name="home_greeting_morning">Good morning!</string>
+    <string name="home_greeting_afternoon">Good afternoon!</string>
+    <string name="home_greeting_evening">Good evening!</string>
+    <string name="home_tagline">Welcome to your Circle.</string>
     <string name="home_today_checkin_title">Today\'s Check-In</string>
     <string name="home_no_checkin_yet">You haven\'t checked in yet today. Head to the Check-In tab when you\'re ready.</string>
     <string name="home_last_mood_score">Your latest mood score: %1$d / 10</string>
     <string name="home_shortcuts_label">Quick Links</string>
     <string name="home_shortcut_resources">Resources</string>
+
+    <!-- Home circle dropdown -->
+    <string name="home_circle_label">Your Circle</string>
+    <string name="add_circle_option">+ Add a Circle</string>
+
+    <!-- Circle management -->
+    <string name="add_circle_title">Add a Circle</string>
+    <string name="circle_name_hint">Circle name</string>
+    <string name="delete_circle_title">Delete \"%1$s\"?</string>
+    <string name="delete_circle_message">This circle will be removed from your list.</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Center bubble prompt -->
+    <string name="home_bubble_main">How are you feeling today?</string>
 
     <!-- Check-in screen -->
     <string name="check_in_title">How are you feeling?</string>

@@ -1,17 +1,26 @@
 package edu.illinois.cs.cs124.ay2026.project.data;
 
 import android.content.Context;
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+import java.util.concurrent.Executors;
 
 /**
  * Room database singleton for the Circle app.
  *
- * <p>Includes both the {@link CheckIn} and {@link JournalEntry} entities. The version number must
- * be incremented and a migration provided whenever the schema changes.
+ * <p>Version history:
+ * <ul>
+ *   <li>1 — initial schema (CheckIn, JournalEntry)
+ *   <li>2 — added Circle entity; fallbackToDestructiveMigration used during development
+ * </ul>
  */
-@Database(entities = {CheckIn.class, JournalEntry.class}, version = 1, exportSchema = false)
+@Database(
+        entities = {CheckIn.class, JournalEntry.class, Circle.class},
+        version = 2,
+        exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase instance;
@@ -23,6 +32,9 @@ public abstract class AppDatabase extends RoomDatabase {
 
     /** Returns the DAO for journal entry records. */
     public abstract JournalEntryDao journalEntryDao();
+
+    /** Returns the DAO for circle/group records. */
+    public abstract CircleDao circleDao();
 
     /**
      * Returns the application-scoped singleton database instance, creating it on first call.
@@ -37,6 +49,21 @@ public abstract class AppDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     AppDatabase.class,
                                     DATABASE_NAME)
+                            // Safe to use during development; replace with a real Migration before release.
+                            .fallbackToDestructiveMigration()
+                            .addCallback(new RoomDatabase.Callback() {
+                                @Override
+                                public void onCreate(@NonNull SupportSQLiteDatabase db) {
+                                    super.onCreate(db);
+                                    // Seed default circles on first install.
+                                    Executors.newSingleThreadExecutor().execute(() -> {
+                                        AppDatabase database = AppDatabase.getInstance(context);
+                                        database.circleDao().insert(new Circle("Family"));
+                                        database.circleDao().insert(new Circle("Friends"));
+                                        database.circleDao().insert(new Circle("Support Group"));
+                                    });
+                                }
+                            })
                             .build();
                 }
             }

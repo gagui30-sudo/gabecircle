@@ -27,4 +27,14 @@
     <color name="error">#C0576A</color>
     <color name="on_error">#FFFFFF</color>
 
+    <!-- Bubble fill colors — pastel tints of the main palette -->
+    <color name="bubble_teal">#C5DFF0</color>
+    <color name="bubble_sage">#C8E4D8</color>
+    <color name="bubble_lavender">#DBD6F0</color>
+
+    <!-- Per-circle background tints for the home screen -->
+    <color name="bg_circle_family">#EBF4FA</color>
+    <color name="bg_circle_friends">#EBF5EF</color>
+    <color name="bg_circle_support">#F0EEF8</color>
+
 </resources>
