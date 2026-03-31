@@ -1,30 +1,63 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
-import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
 import java.util.concurrent.Executors;
 
 /**
  * Journal screen.
  *
- * <p>Displays the user's private journal entries in a RecyclerView. A FAB opens a dialog that lets
- * them write a new entry.
+ * <p>Shows a rotating daily prompt and the user's private journal entries. Entries can be written
+ * in response to the daily prompt or as free-write notes via the FAB. After each save, the entry
+ * text is scanned for emotionally significant words:
+ * <ul>
+ *   <li>Concerning words → supportive dialog with crisis resources.
+ *   <li>Positive words (2+) → balloon celebration overlay with an encouragement message.
+ *   <li>Neutral → brief Snackbar confirmation.
+ * </ul>
  */
 public class JournalFragment extends Fragment {
 
     private JournalAdapter adapter;
+
+    // Balloon colors used in the celebration overlay.
+    private static final int[] BALLOON_COLORS = {
+        0xFFEF9A9A, // soft red
+        0xFFA5D6A7, // soft green
+        0xFF90CAF9, // soft blue
+        0xFFFFE082, // soft yellow
+        0xFFCE93D8, // soft purple
+        0xFFFFAB91, // soft orange
+    };
 
     @Nullable
     @Override
@@ -39,55 +72,271 @@ public class JournalFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Set up the journal entry list.
         RecyclerView recyclerView = view.findViewById(R.id.recycler_journal);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-
         adapter = new JournalAdapter();
         recyclerView.setAdapter(adapter);
 
-        AppDatabase db = AppDatabase.getInstance(requireContext());
-        db.journalEntryDao().getAll().observe(getViewLifecycleOwner(), entries -> {
-            if (entries != null) {
-                adapter.setEntries(entries);
-            }
-        });
+        TextView emptyState = view.findViewById(R.id.text_empty_state);
 
-        FloatingActionButton fab = view.findViewById(R.id.fab_new_entry);
-        fab.setOnClickListener(v -> showNewEntryDialog());
+        AppDatabase.getInstance(requireContext())
+                .journalEntryDao()
+                .getAll()
+                .observe(getViewLifecycleOwner(), entries -> {
+                    List<JournalEntry> list = entries != null ? entries : Collections.emptyList();
+                    adapter.setEntries(list);
+                    emptyState.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+                });
+
+        // Daily prompt card.
+        String todaysPrompt = getTodaysPrompt();
+        ((TextView) view.findViewById(R.id.text_daily_prompt)).setText(todaysPrompt);
+        view.findViewById(R.id.button_respond_to_prompt)
+                .setOnClickListener(v -> showNewEntryDialog(todaysPrompt));
+
+        // FAB opens a free-write entry with no attached prompt.
+        view.findViewById(R.id.fab_new_entry)
+                .setOnClickListener(v -> showNewEntryDialog(null));
     }
 
-    /** Shows a dialog with a text field for writing a new journal entry. */
-    private void showNewEntryDialog() {
+    /**
+     * Returns the prompt for today by using the day-of-year as an index into the prompts array.
+     * The same prompt is shown all day and rotates to a new one each midnight.
+     */
+    private String getTodaysPrompt() {
+        String[] prompts = getResources().getStringArray(R.array.journal_prompts);
+        int dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+        return prompts[dayOfYear % prompts.length];
+    }
+
+    /**
+     * Opens the new-entry dialog. When {@code prompt} is non-null, a reminder card showing the
+     * prompt appears at the top so the user can write in response to it.
+     */
+    private void showNewEntryDialog(@Nullable String prompt) {
         View dialogView = LayoutInflater.from(requireContext())
                 .inflate(R.layout.dialog_new_journal_entry, null);
+
+        View promptCard = dialogView.findViewById(R.id.card_prompt_display);
+        TextView promptText = dialogView.findViewById(R.id.text_prompt_display);
         EditText contentInput = dialogView.findViewById(R.id.input_journal_content);
         EditText moodTagInput = dialogView.findViewById(R.id.input_mood_tag);
 
-        new AlertDialog.Builder(requireContext())
+        if (prompt != null) {
+            promptCard.setVisibility(View.VISIBLE);
+            promptText.setText(prompt);
+        } else {
+            promptCard.setVisibility(View.GONE);
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.journal_new_entry_title)
                 .setView(dialogView)
-                .setPositiveButton(R.string.action_save, (dialog, which) -> {
+                .setPositiveButton(R.string.action_save, (d, which) -> {
                     String content = contentInput.getText() != null
                             ? contentInput.getText().toString().trim() : "";
                     String moodTag = moodTagInput.getText() != null
                             ? moodTagInput.getText().toString().trim() : "";
-
                     if (!content.isEmpty()) {
-                        saveEntry(content, moodTag);
+                        saveEntry(content, moodTag, prompt);
                     }
                 })
                 .setNegativeButton(R.string.action_cancel, null)
-                .show();
+                .create();
+
+        // Auto-focus the text field and show the keyboard when the dialog opens.
+        dialog.setOnShowListener(d -> {
+            contentInput.requestFocus();
+            InputMethodManager imm = (InputMethodManager)
+                    requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(contentInput, InputMethodManager.SHOW_IMPLICIT);
+            }
+        });
+
+        dialog.show();
     }
 
-    /** Persists a new journal entry to Room on a background thread. */
-    private void saveEntry(String content, String moodTag) {
+    /** Persists the entry to Room on a background thread, then shows sentiment-based feedback. */
+    private void saveEntry(String content, String moodTag, @Nullable String prompt) {
         JournalEntry entry = new JournalEntry();
         entry.setContent(content);
         entry.setMoodTag(moodTag.isEmpty() ? getString(R.string.journal_default_mood_tag) : moodTag);
         entry.setTimestamp(System.currentTimeMillis());
+        entry.setPrompt(prompt);
 
         AppDatabase db = AppDatabase.getInstance(requireContext());
-        Executors.newSingleThreadExecutor().execute(() -> db.journalEntryDao().insert(entry));
+        Executors.newSingleThreadExecutor().execute(() -> {
+            db.journalEntryDao().insert(entry);
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() -> showSaveFeedback(content));
+            }
+        });
+    }
+
+    /**
+     * Reacts to the emotional tone detected in the entry text.
+     *
+     * <ul>
+     *   <li>CONCERNING → supportive dialog with crisis resources
+     *   <li>POSITIVE   → balloon celebration overlay with encouragement
+     *   <li>NEUTRAL    → brief "Entry saved" Snackbar
+     * </ul>
+     */
+    private void showSaveFeedback(String content) {
+        View view = getView();
+        if (view == null) return;
+
+        switch (analyzeEntry(content)) {
+            case CONCERNING:
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.journal_sentiment_concern_title)
+                        .setMessage(R.string.journal_sentiment_concern_message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                break;
+            case POSITIVE:
+                showCelebration(randomEncouragement());
+                break;
+            default:
+                Snackbar.make(view, R.string.journal_saved, Snackbar.LENGTH_SHORT).show();
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Balloon celebration overlay
+    // -------------------------------------------------------------------------
+
+    /**
+     * Adds a full-screen overlay to the activity's content frame. Six pastel balloons float up
+     * from below the screen while an encouragement message is displayed in the center.
+     * The overlay auto-dismisses after 3.5 seconds or immediately on tap.
+     */
+    private void showCelebration(String message) {
+        int screenH = requireContext().getResources().getDisplayMetrics().heightPixels;
+        int screenW = requireContext().getResources().getDisplayMetrics().widthPixels;
+
+        FrameLayout overlay = new FrameLayout(requireContext());
+        overlay.setBackgroundColor(0xCC101025);
+
+        Random rng = new Random();
+
+        for (int i = 0; i < 6; i++) {
+            // Each balloon is a vertical stack: circle on top, thin string below.
+            LinearLayout balloon = new LinearLayout(requireContext());
+            balloon.setOrientation(LinearLayout.VERTICAL);
+            balloon.setGravity(Gravity.CENTER_HORIZONTAL);
+
+            // Balloon body.
+            View body = new View(requireContext());
+            int sizePx = dpToPx(44 + rng.nextInt(20)); // 44–64 dp
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(BALLOON_COLORS[i % BALLOON_COLORS.length]);
+            body.setBackground(circle);
+            balloon.addView(body, new LinearLayout.LayoutParams(sizePx, sizePx));
+
+            // String.
+            View string = new View(requireContext());
+            string.setBackgroundColor(0xAABBBBBB);
+            int stringH = dpToPx(44 + rng.nextInt(28)); // 44–72 dp
+            balloon.addView(string, new LinearLayout.LayoutParams(dpToPx(2), stringH));
+
+            // Start each balloon just below the screen at a random horizontal position.
+            int xPos = (int) (rng.nextFloat() * Math.max(1, screenW - dpToPx(80)));
+            balloon.setTranslationX(xPos);
+            balloon.setTranslationY(screenH + sizePx + dpToPx(80));
+
+            overlay.addView(balloon, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT));
+
+            // Animate upward at slightly different speeds and delays.
+            balloon.animate()
+                    .translationYBy(-(screenH + dpToPx(200)))
+                    .setDuration(2000L + rng.nextInt(1000))
+                    .setStartDelay(i * 200L)
+                    .setInterpolator(new LinearInterpolator())
+                    .start();
+        }
+
+        // Encouragement message — white bold text centered over the balloons.
+        TextView msgView = new TextView(requireContext());
+        msgView.setText(message);
+        msgView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        msgView.setTextColor(Color.WHITE);
+        msgView.setTypeface(null, Typeface.BOLD);
+        msgView.setGravity(Gravity.CENTER);
+        msgView.setShadowLayer(10f, 0f, 3f, 0xFF000000);
+        int pad = dpToPx(32);
+        msgView.setPadding(pad, pad, pad, pad);
+
+        overlay.addView(msgView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER));
+
+        overlay.setOnClickListener(v -> dismissOverlay(overlay));
+        overlay.postDelayed(() -> dismissOverlay(overlay), 3500L);
+
+        FrameLayout contentFrame = requireActivity().findViewById(android.R.id.content);
+        contentFrame.addView(overlay, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private void dismissOverlay(View overlay) {
+        if (overlay.getParent() == null) return;
+        overlay.animate()
+                .alpha(0f)
+                .setDuration(400)
+                .withEndAction(() -> {
+                    ViewGroup parent = (ViewGroup) overlay.getParent();
+                    if (parent != null) parent.removeView(overlay);
+                })
+                .start();
+    }
+
+    /** Picks a random encouragement message from the resource array. */
+    private String randomEncouragement() {
+        String[] messages = getResources().getStringArray(R.array.encouragement_messages);
+        return messages[new Random().nextInt(messages.length)];
+    }
+
+    // -------------------------------------------------------------------------
+    // Sentiment analysis
+    // -------------------------------------------------------------------------
+
+    private enum Sentiment {
+        POSITIVE, CONCERNING, NEUTRAL
+    }
+
+    /**
+     * Scans the entry text for emotionally significant words.
+     *
+     * <p>CONCERNING is checked first because false negatives here are more costly than false
+     * positives. POSITIVE requires at least two positive words to reduce false positives.
+     */
+    private Sentiment analyzeEntry(String content) {
+        String lower = content.toLowerCase(Locale.getDefault());
+
+        for (String word : getResources().getStringArray(R.array.concerning_words)) {
+            if (lower.contains(word)) {
+                return Sentiment.CONCERNING;
+            }
+        }
+
+        int positiveCount = 0;
+        for (String word : getResources().getStringArray(R.array.positive_words)) {
+            if (lower.contains(word)) {
+                positiveCount++;
+            }
+        }
+        return positiveCount >= 2 ? Sentiment.POSITIVE : Sentiment.NEUTRAL;
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * requireContext().getResources().getDisplayMetrics().density);
     }
 }

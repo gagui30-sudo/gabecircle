@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Daily journal prompts — one is shown per day, cycling through the list. -->
+    <string-array name="journal_prompts">
+        <item>What made you smile today?</item>
+        <item>What\'s one thing you\'re grateful for right now?</item>
+        <item>Describe how your body feels at this moment.</item>
+        <item>What\'s been weighing on your mind lately?</item>
+        <item>If today had a color, what would it be and why?</item>
+        <item>What\'s one small win you had this week?</item>
+        <item>Who in your life are you grateful for, and why?</item>
+        <item>What\'s something you\'re looking forward to?</item>
+        <item>How did you take care of yourself today?</item>
+        <item>What emotion have you felt most strongly today?</item>
+        <item>Is there something you\'ve been avoiding? What would it take to face it?</item>
+        <item>What does "feeling okay" look like for you?</item>
+        <item>Describe a recent moment when you felt at peace.</item>
+        <item>What boundaries did you set — or wish you had set — today?</item>
+        <item>What\'s something kind you did for yourself or others recently?</item>
+        <item>What would you tell a close friend going through what you\'re experiencing?</item>
+        <item>What patterns have you noticed in your mood this week?</item>
+        <item>What gives you energy, and what tends to drain it?</item>
+        <item>What\'s one thing you could let go of to feel a little lighter?</item>
+        <item>How did today compare to what you hoped it would be?</item>
+        <item>What\'s something you need but haven\'t asked for?</item>
+        <item>Describe a challenge you\'re facing. What\'s one small step forward?</item>
+        <item>Name three things you can see, hear, or feel right now.</item>
+        <item>What does your inner voice sound like today — kind or critical?</item>
+        <item>What\'s something that surprised you recently?</item>
+        <item>How have you grown over the past month?</item>
+        <item>What does real rest look like for you?</item>
+        <item>What do you wish others understood about how you\'re feeling?</item>
+        <item>What\'s one thing that brought you comfort this week?</item>
+        <item>If you could send a message to your future self, what would you say?</item>
+    </string-array>
+
+    <!--
+        Words associated with emotional distress. If any of these appear in an entry,
+        the app shows a gentle support message. Keep this list specific enough to
+        avoid false positives on everyday language.
+    -->
+    <string-array name="concerning_words">
+        <item>hopeless</item>
+        <item>worthless</item>
+        <item>overwhelmed</item>
+        <item>helpless</item>
+        <item>miserable</item>
+        <item>desperate</item>
+        <item>despair</item>
+        <item>suicidal</item>
+        <item>self-harm</item>
+        <item>giving up</item>
+        <item>can\'t go on</item>
+        <item>not worth it</item>
+        <item>hate myself</item>
+        <item>want to disappear</item>
+        <item>falling apart</item>
+        <item>can\'t cope</item>
+        <item>breaking down</item>
+        <item>no reason to</item>
+        <item>end it all</item>
+        <item>nobody cares</item>
+    </string-array>
+
+    <!--
+        Messages shown on the celebration overlay when a positive entry is detected.
+        Picked randomly so they feel fresh each time.
+    -->
+    <string-array name="encouragement_messages">
+        <item>You are not alone. Keep going!</item>
+        <item>You\'ve got this. Keep showing up for yourself.</item>
+        <item>Every reflection is a step forward. Great job.</item>
+        <item>Your feelings are valid. You\'re doing amazing.</item>
+        <item>You are stronger than you think!</item>
+        <item>Progress, not perfection. You\'re doing great.</item>
+        <item>Your journey matters. We\'re rooting for you.</item>
+        <item>Proud of you for taking a moment for yourself today.</item>
+        <item>Keep going — one day at a time.</item>
+        <item>You showed up. That\'s what matters most.</item>
+    </string-array>
+
+    <!--
+        Words associated with positive emotional states. Two or more matches in a
+        single entry triggers a short encouragement message.
+    -->
+    <string-array name="positive_words">
+        <item>grateful</item>
+        <item>thankful</item>
+        <item>hopeful</item>
+        <item>peaceful</item>
+        <item>content</item>
+        <item>energized</item>
+        <item>motivated</item>
+        <item>accomplished</item>
+        <item>loved</item>
+        <item>connected</item>
+        <item>healing</item>
+        <item>improving</item>
+        <item>joyful</item>
+        <item>wonderful</item>
+        <item>excited</item>
+        <item>thriving</item>
+        <item>inspired</item>
+        <item>refreshed</item>
+        <item>resilient</item>
+        <item>blessed</item>
+        <item>proud</item>
+        <item>happy</item>
+        <item>calm</item>
+    </string-array>
+
+</resources>

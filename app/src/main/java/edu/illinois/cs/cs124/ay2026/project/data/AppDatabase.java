@@ -15,11 +15,12 @@ import java.util.concurrent.Executors;
  * <ul>
  *   <li>1 — initial schema (CheckIn, JournalEntry)
  *   <li>2 — added Circle entity; fallbackToDestructiveMigration used during development
+ *   <li>3 — added prompt column to JournalEntry
  * </ul>
  */
 @Database(
         entities = {CheckIn.class, JournalEntry.class, Circle.class},
-        version = 2,
+        version = 3,
         exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 

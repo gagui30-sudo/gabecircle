@@ -1,15 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <!--
+        Prompt reminder card — only visible when the user taps "Respond to this prompt".
+        Hidden for free-write entries opened via the FAB.
+    -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_prompt_display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?attr/colorSecondaryContainer"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/journal_prompt_label"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorPrimary"
+                android:letterSpacing="0.1" />
+
+            <TextView
+                android:id="@+id/text_prompt_display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSecondaryContainer" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <!-- Main journal text field -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/layout_journal_content"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/journal_entry_hint">
@@ -21,17 +64,17 @@
             android:gravity="top"
             android:inputType="textMultiLine|textCapSentences"
             android:lines="5"
-            android:maxLines="12" />
+            android:maxLines="10" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Optional mood tag field -->
+    <!-- Optional mood tag -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/layout_mood_tag"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:hint="@string/journal_mood_tag_hint">
 
         <com.google.android.material.textfield.TextInputEditText

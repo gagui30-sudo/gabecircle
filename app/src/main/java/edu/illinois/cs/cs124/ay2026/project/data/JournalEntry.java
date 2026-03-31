@@ -25,6 +25,13 @@ public class JournalEntry {
     @ColumnInfo(name = "timestamp")
     private long timestamp;
 
+    /**
+     * The daily prompt this entry was written in response to, or null if the user
+     * opened a free-write entry via the FAB.
+     */
+    @ColumnInfo(name = "prompt")
+    private String prompt;
+
     // --- Getters and setters required by Room ---
 
     public int getId() {
@@ -57,5 +64,13 @@ public class JournalEntry {
 
     public void setTimestamp(long timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public String getPrompt() {
+        return prompt;
+    }
+
+    public void setPrompt(String prompt) {
+        this.prompt = prompt;
     }
 }
