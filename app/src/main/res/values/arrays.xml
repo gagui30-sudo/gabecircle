@@ -36,6 +36,28 @@
     </string-array>
 
     <!--
+        Short affirmations shown in the check-in ritual header.
+        Rotates daily so it always feels fresh.
+    -->
+    <string-array name="checkin_affirmations">
+        <item>Your feelings deserve space. Take your time.</item>
+        <item>Showing up is the hardest part. You\'re here.</item>
+        <item>Every check-in is an act of self-care.</item>
+        <item>You don\'t have to have it all figured out.</item>
+        <item>This moment belongs to you.</item>
+        <item>Being honest with yourself takes courage.</item>
+        <item>Small steps forward still count.</item>
+        <item>You matter more than you know.</item>
+        <item>Checking in is how you stay connected — to yourself.</item>
+        <item>Whatever you\'re feeling right now, it\'s okay.</item>
+        <item>You showed up. That\'s already something.</item>
+        <item>Your well-being is worth a few minutes a day.</item>
+        <item>There\'s strength in pausing to reflect.</item>
+        <item>Be gentle with yourself today.</item>
+        <item>This is your space. Be as honest as you need to be.</item>
+    </string-array>
+
+    <!--
         Words associated with emotional distress. If any of these appear in an entry,
         the app shows a gentle support message. Keep this list specific enough to
         avoid false positives on everyday language.

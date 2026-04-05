@@ -1,4 +1,4 @@
-Circle — App Plan
+/btweCircle — App Plan
 App Overview
 Circle is a group-based mental health support app that lets trusted groups — friends, families, and support communities — check in on each other emotionally on a regular basis. Each member completes personalized daily or weekly check-ins powered by an AI companion, with full control over what they share with their group. The app notifies members when someone in their Circle may need support, and provides a curated library of mental health resources alongside a private journaling space.
 

@@ -15,6 +15,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 /**
@@ -40,6 +44,15 @@ public class CheckInFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Ritual header — today's date and a rotating daily affirmation.
+        TextView dateText = view.findViewById(R.id.text_checkin_date);
+        dateText.setText(new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(new Date()));
+
+        String[] affirmations = getResources().getStringArray(R.array.checkin_affirmations);
+        int dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+        ((TextView) view.findViewById(R.id.text_checkin_affirmation))
+                .setText(affirmations[dayOfYear % affirmations.length]);
 
         SeekBar moodSeekBar = view.findViewById(R.id.seekbar_mood);
         TextView moodValueLabel = view.findViewById(R.id.text_mood_value);

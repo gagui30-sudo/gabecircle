@@ -165,6 +165,8 @@ public class HomeFragment extends Fragment {
                     offset[0] = v.getTranslationX() - event.getRawX();
                     offset[1] = v.getTranslationY() - event.getRawY();
                     v.animate().cancel();
+                    // Block the ViewPager2 from stealing this touch as a horizontal swipe.
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
                     // Scale up slightly to give a "lifted" feel.
                     v.animate()
                             .scaleX(1.15f)
@@ -179,6 +181,8 @@ public class HomeFragment extends Fragment {
                     break;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    // Re-enable ViewPager2 swipe now that the drag is done.
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
                     // Spring back to origin and scale back to normal simultaneously.
                     v.animate()
                             .translationX(0)

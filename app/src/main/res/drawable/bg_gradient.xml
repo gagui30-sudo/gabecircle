@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Soft diagonal gradient used as the background for all main screens.
+    Goes from cool sky-blue (top-left) to light lavender (bottom-right) —
+    gives the glassy, premium feel that makes semi-transparent cards pop.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:type="linear"
+        android:startColor="#EBF5FF"
+        android:centerColor="#F0EEFF"
+        android:endColor="#F3EEFF"
+        android:angle="135" />
+</shape>

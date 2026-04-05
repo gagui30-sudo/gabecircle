@@ -5,49 +5,68 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?android:colorBackground">
+    android:background="@drawable/bg_journal">
 
-    <!-- Daily prompt card shown at the top of every journal session -->
+    <!--
+        Daily prompt card — dark glass panel sitting on the midnight lake.
+        Moonlight-blue badge, silver-white text, tonal button in moonlight blue.
+    -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="56dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginBottom="8dp"
-        app:cardBackgroundColor="?attr/colorSecondaryContainer"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="0dp">
+        app:cardBackgroundColor="@color/journal_card"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/journal_card_stroke"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="20dp">
 
+            <!-- "TODAY'S PROMPT" badge -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/chip_journal"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
                 android:text="@string/journal_prompt_label"
+                android:textAllCaps="true"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorPrimary"
-                android:letterSpacing="0.1" />
+                android:textColor="@color/journal_accent"
+                android:letterSpacing="0.10" />
 
             <TextView
                 android:id="@+id/text_daily_prompt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSecondaryContainer" />
+                android:layout_marginTop="10dp"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/journal_text"
+                android:textStyle="bold"
+                android:lineSpacingMultiplier="1.3" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_respond_to_prompt"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/journal_respond_button" />
+                android:layout_marginTop="14dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="@string/journal_respond_button"
+                android:textColor="@color/journal_accent_on"
+                android:textStyle="bold"
+                app:backgroundTint="@color/journal_accent" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -63,32 +82,48 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
             android:paddingTop="8dp"
             android:paddingBottom="88dp" />
 
-        <!-- Shown only when there are no entries yet -->
-        <TextView
-            android:id="@+id/text_empty_state"
+        <!-- Empty state — shown only when there are no entries -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
-            android:text="@string/journal_empty_state"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:visibility="gone" />
+            android:orientation="vertical"
+            android:padding="32dp">
 
-        <!-- FAB for free-write entries (no prompt) -->
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            <TextView
+                android:id="@+id/text_empty_state"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/journal_empty_state"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="@color/journal_text_muted"
+                android:lineSpacingMultiplier="1.4"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- FAB — new journal entry -->
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/fab_new_entry"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
-            android:layout_margin="16dp"
+            android:layout_margin="20dp"
             android:contentDescription="@string/journal_fab_description"
-            app:srcCompat="@drawable/ic_add" />
+            android:text="@string/journal_new_entry_title"
+            android:textColor="@color/journal_accent_on"
+            android:textStyle="bold"
+            app:backgroundTint="@color/journal_accent"
+            app:icon="@drawable/ic_add"
+            app:iconTint="@color/journal_accent_on"
+            app:shapeAppearance="@style/ShapeAppearance.Circle.Pill" />
 
     </FrameLayout>
 

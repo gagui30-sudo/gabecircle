@@ -1,40 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Primary palette — calming teal/blue-green -->
-    <color name="primary">#3A7CA5</color>
-    <color name="primary_variant">#2C6086</color>
+    <!-- Primary — bold electric blue (high-contrast, confident) -->
+    <color name="primary">#1C64F2</color>
+    <color name="primary_variant">#1A56DB</color>
     <color name="on_primary">#FFFFFF</color>
 
-    <!-- Secondary palette — soft sage green -->
-    <color name="secondary">#6BAF92</color>
-    <color name="secondary_variant">#4E9073</color>
+    <!-- Secondary — rich emerald green (supportive, calm) -->
+    <color name="secondary">#057A55</color>
+    <color name="secondary_variant">#046C4E</color>
     <color name="on_secondary">#FFFFFF</color>
 
-    <!-- Tertiary accent — muted lavender -->
-    <color name="tertiary">#8E82BF</color>
+    <!-- Tertiary — bold violet (journal / reflection) -->
+    <color name="tertiary">#6C2BD9</color>
     <color name="on_tertiary">#FFFFFF</color>
 
-    <!-- Background & surface — very light blue-grey -->
-    <color name="background">#F4F7FB</color>
-    <color name="on_background">#1A2633</color>
+    <!-- Background & surface — near-white with a cool tint -->
+    <color name="background">#F9FAFB</color>
+    <color name="on_background">#111827</color>
     <color name="surface">#FFFFFF</color>
-    <color name="on_surface">#1A2633</color>
-    <color name="surface_variant">#DDE6EF</color>
-    <color name="on_surface_variant">#4A5A6B</color>
+    <color name="on_surface">#111827</color>
+    <color name="surface_variant">#E5EDFF</color>
+    <color name="on_surface_variant">#6B7280</color>
 
-    <!-- Error state — muted rose -->
-    <color name="error">#C0576A</color>
+    <!-- Error — clear, readable red -->
+    <color name="error">#E02424</color>
     <color name="on_error">#FFFFFF</color>
 
-    <!-- Bubble fill colors — pastel tints of the main palette -->
-    <color name="bubble_teal">#C5DFF0</color>
-    <color name="bubble_sage">#C8E4D8</color>
-    <color name="bubble_lavender">#DBD6F0</color>
+    <!-- Bubble fill colors — updated to match new palette -->
+    <color name="bubble_teal">#BFDBFE</color>
+    <color name="bubble_sage">#A7F3D0</color>
+    <color name="bubble_lavender">#C4B5FD</color>
 
-    <!-- Per-circle background tints for the home screen -->
-    <color name="bg_circle_family">#EBF4FA</color>
-    <color name="bg_circle_friends">#EBF5EF</color>
-    <color name="bg_circle_support">#F0EEF8</color>
+    <!-- Check-in screen warm gold palette (scoped to that screen only) -->
+    <color name="checkin_accent">#92400E</color>      <!-- deep warm amber — numbers, slider, button -->
+    <color name="checkin_accent_on">#FFFBEB</color>   <!-- warm cream — text on amber button -->
+    <color name="checkin_muted">#A16207</color>       <!-- medium warm gold — muted/label text -->
+    <color name="checkin_surface">#FFF8E6</color>     <!-- warm cream — note field background -->
+
+    <!-- Journal screen midnight lake palette (scoped to that screen only) -->
+    <color name="journal_accent">#93C5FD</color>     <!-- soft moonlight blue — badge, button, FAB tint -->
+    <color name="journal_accent_on">#0D1B3E</color>  <!-- deep midnight — text on moonlight button -->
+    <color name="journal_text">#E2EAF4</color>        <!-- silver-white — primary text on dark bg -->
+    <color name="journal_text_muted">#8BAFC8</color>  <!-- soft blue-gray — secondary/muted text -->
+    <color name="journal_card">#20FFFFFF</color>      <!-- white glass at 12% — depth on midnight bg -->
+    <color name="journal_card_stroke">#50B0CCE8</color> <!-- faint moonlight-blue border at 31% -->
+
+    <!-- Per-circle background tints -->
+    <color name="bg_circle_family">#EFF6FF</color>
+    <color name="bg_circle_friends">#ECFDF5</color>
+    <color name="bg_circle_support">#F5F3FF</color>
 
 </resources>

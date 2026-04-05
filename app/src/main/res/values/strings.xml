@@ -37,6 +37,8 @@
     <string name="home_bubble_main">How are you feeling today?</string>
 
     <!-- Check-in screen -->
+    <string name="check_in_ritual_label">YOUR DAILY CHECK-IN</string>
+    <string name="check_in_motivation">Your Circle will know you showed up.</string>
     <string name="check_in_title">How are you feeling?</string>
     <string name="check_in_subtitle">Your response is private unless you choose to share it.</string>
     <string name="check_in_mood_label">Mood</string>
@@ -66,5 +68,58 @@
     <!-- Generic actions -->
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_next">Next</string>
+    <string name="action_back">Back</string>
+    <string name="action_get_started">Get Started</string>
+
+    <!-- Onboarding — Welcome -->
+    <string name="onboarding_welcome_title">Welcome to Circle</string>
+    <string name="onboarding_welcome_subtitle">A gentle space to check in with the people you care about most.</string>
+    <string name="onboarding_welcome_body">Circle helps you and your trusted group — friends, family, or a support community — stay emotionally connected through regular check-ins, private journaling, and thoughtful AI guidance.</string>
+
+    <!-- Onboarding — Account -->
+    <string name="onboarding_account_title">Create your account</string>
+    <string name="onboarding_account_subtitle">Just the basics — we\'ll keep the rest private.</string>
+    <string name="onboarding_name_hint">Your name</string>
+    <string name="onboarding_email_hint">Email address</string>
+    <string name="onboarding_password_hint">Password</string>
+    <string name="onboarding_name_required">Please enter your name.</string>
+    <string name="onboarding_email_required">Please enter a valid email address.</string>
+    <string name="onboarding_password_required">Password must be at least 8 characters.</string>
+
+    <!-- Onboarding — Goal -->
+    <string name="onboarding_goal_title">Why are you joining?</string>
+    <string name="onboarding_goal_subtitle">This helps us personalize your experience.</string>
+    <string name="onboarding_goal_support">Support a loved one</string>
+    <string name="onboarding_goal_connect">Stay connected with friends</string>
+    <string name="onboarding_goal_accountability">Personal accountability</string>
+
+    <!-- Onboarding — Circle Setup -->
+    <string name="onboarding_circle_title">Set up your Circle</string>
+    <string name="onboarding_circle_subtitle">Create a new group or join one with an invite code.</string>
+    <string name="onboarding_circle_create">Create a Circle</string>
+    <string name="onboarding_circle_join">Join a Circle</string>
+    <string name="onboarding_circle_name_hint">Circle name (e.g. Family, Close Friends)</string>
+    <string name="onboarding_circle_code_hint">Enter invite code</string>
+    <string name="onboarding_circle_name_required">Please enter a name for your Circle.</string>
+    <string name="onboarding_circle_code_required">Please enter an invite code.</string>
+
+    <!-- Onboarding — Frequency -->
+    <string name="onboarding_frequency_title">How often do you want to check in?</string>
+    <string name="onboarding_frequency_subtitle">You can change this anytime in Settings.</string>
+    <string name="onboarding_frequency_daily">Daily</string>
+    <string name="onboarding_frequency_daily_desc">A quick check-in every day keeps everyone in the loop.</string>
+    <string name="onboarding_frequency_weekly">Weekly</string>
+    <string name="onboarding_frequency_weekly_desc">A deeper reflection once a week, less pressure.</string>
+
+    <!-- Onboarding — Privacy -->
+    <string name="onboarding_privacy_title">What do you share by default?</string>
+    <string name="onboarding_privacy_subtitle">You can always change this per check-in.</string>
+    <string name="onboarding_privacy_all">Share everything</string>
+    <string name="onboarding_privacy_all_desc">Your mood score and notes are visible to your Circle.</string>
+    <string name="onboarding_privacy_mood">Share mood only</string>
+    <string name="onboarding_privacy_mood_desc">Only your mood score is shared — notes stay private.</string>
+    <string name="onboarding_privacy_none">Keep everything private</string>
+    <string name="onboarding_privacy_none_desc">Your Circle sees that you checked in, nothing more.</string>
 
 </resources>

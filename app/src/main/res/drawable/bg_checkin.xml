@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Warm golden gradient exclusive to the Check-In screen.
+    Sun-kissed summer evening feel: soft warm cream at the top,
+    rich vibrant gold through the middle, deep honey-amber at the bottom.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:type="linear"
+        android:startColor="#FFF8D0"
+        android:centerColor="#FFD740"
+        android:endColor="#FFB300"
+        android:angle="165" />
+</shape>
