@@ -5,225 +5,246 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@drawable/bg_checkin">
+    android:background="@drawable/bg_gradient">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="28dp"
-        android:paddingTop="80dp"
-        android:paddingEnd="28dp"
-        android:paddingBottom="48dp">
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="44dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="40dp">
 
-        <!-- ── Ritual header ─────────────────────────────────── -->
+        <!-- ── Header ──────────────────────────────────── -->
 
         <TextView
             android:id="@+id/text_ritual_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="@drawable/chip_primary"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="4dp"
             android:text="@string/check_in_ritual_label"
             android:textAllCaps="true"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="@color/checkin_accent"
-            android:textStyle="bold"
-            android:letterSpacing="0.1"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="@color/primary"
+            android:letterSpacing="0.08" />
 
         <TextView
             android:id="@+id/text_checkin_date"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
             android:textAppearance="?attr/textAppearanceHeadlineMedium"
             android:textColor="@color/on_background"
             android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_ritual_label" />
+            android:letterSpacing="-0.02" />
 
         <TextView
             android:id="@+id/text_checkin_affirmation"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="@color/checkin_muted"
+            android:textColor="@color/on_surface_variant"
             android:textStyle="italic"
-            android:lineSpacingMultiplier="1.4"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_checkin_date" />
+            android:lineSpacingMultiplier="1.4" />
 
-        <!-- ── Question ──────────────────────────────────────── -->
+        <!-- ── Mood card ──────────────────────────────────
+             Gradient background is set programmatically in CheckInFragment.
+        ──────────────────────────────────────────────────── -->
 
-        <TextView
-            android:id="@+id/text_checkin_title"
-            android:layout_width="0dp"
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
-            android:text="@string/check_in_title"
-            android:textAppearance="?attr/textAppearanceHeadlineMedium"
-            android:textColor="@color/on_background"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_checkin_affirmation" />
+            android:layout_marginTop="28dp"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="6dp"
+            app:strokeWidth="0dp">
 
-        <TextView
-            android:id="@+id/text_checkin_subtitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/check_in_subtitle"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="@color/checkin_muted"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_checkin_title" />
-
-        <!-- ── Mood section ───────────────────────────────────
-             Label and score are the same size tier — TitleLarge —
-             so neither dwarfs the other. Score is just colored.
-        ──────────────────────────────────────────────────────── -->
-
-        <TextView
-            android:id="@+id/text_mood_label"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="36dp"
-            android:text="@string/check_in_mood_label"
-            android:textAppearance="?attr/textAppearanceTitleLarge"
-            android:textColor="@color/on_background"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/text_mood_value"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_checkin_subtitle"
-            app:layout_constraintBaseline_toBaselineOf="@id/text_mood_value" />
-
-        <TextView
-            android:id="@+id/text_mood_value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="36dp"
-            android:textAppearance="?attr/textAppearanceTitleLarge"
-            android:textColor="@color/checkin_accent"
-            android:textStyle="bold"
-            android:gravity="end"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_checkin_subtitle" />
-
-        <SeekBar
-            android:id="@+id/seekbar_mood"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:thumbTint="@color/checkin_accent"
-            android:progressTint="@color/checkin_accent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_mood_value" />
-
-        <TextView
-            android:id="@+id/text_scale_low"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/check_in_scale_low"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/checkin_muted"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/seekbar_mood" />
-
-        <TextView
-            android:id="@+id/text_scale_high"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/check_in_scale_high"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/checkin_muted"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/seekbar_mood" />
-
-        <!-- ── Note field — the only box ─────────────────────── -->
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layout_note"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:hint="@string/check_in_note_hint"
-            app:boxBackgroundColor="#E6FFF8E0"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:counterEnabled="true"
-            app:counterMaxLength="300"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_scale_low">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/input_note"
+            <LinearLayout
+                android:id="@+id/mood_card_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="top"
-                android:inputType="textMultiLine|textCapSentences"
-                android:lines="6"
-                android:maxLines="12"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="@color/on_background" />
+                android:orientation="vertical"
+                android:padding="24dp">
 
-        </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    android:id="@+id/text_checkin_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/check_in_title"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="#FF111827"
+                    android:textStyle="bold" />
 
-        <!-- ── Share toggle — open row ────────────────────────── -->
+                <TextView
+                    android:id="@+id/text_checkin_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/check_in_subtitle"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="#99111827" />
 
-        <TextView
-            android:id="@+id/text_share_label"
-            android:layout_width="0dp"
+                <!-- Mood label + value row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="24dp">
+
+                    <TextView
+                        android:id="@+id/text_mood_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/check_in_mood_label"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="#FF111827"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/text_mood_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="#FF111827"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_mood"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:thumbTint="#FF111827"
+                    android:progressTint="#FF111827" />
+
+                <!-- Scale labels row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="6dp">
+
+                    <TextView
+                        android:id="@+id/text_scale_low"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/check_in_scale_low"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="#99111827" />
+
+                    <TextView
+                        android:id="@+id/text_scale_high"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/check_in_scale_high"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="#99111827" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ── Note + share card (white surface) ──────────── -->
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/check_in_share_label"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="@color/on_background"
-            app:layout_constraintBottom_toBottomOf="@id/switch_share"
-            app:layout_constraintEnd_toStartOf="@id/switch_share"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/layout_note" />
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
 
-        <Switch
-            android:id="@+id/switch_share"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:contentDescription="@string/check_in_share_label"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/layout_note" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
 
-        <!-- ── Motivation ─────────────────────────────────────── -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_note"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/check_in_note_hint"
+                    app:boxBackgroundColor="@color/surface_variant"
+                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxCornerRadiusTopEnd="16dp"
+                    app:boxCornerRadiusBottomStart="16dp"
+                    app:boxCornerRadiusBottomEnd="16dp"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="300">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:lines="6"
+                        android:maxLines="12"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="@color/on_background" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Share toggle -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/text_share_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/check_in_share_label"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="@color/on_background" />
+
+                    <Switch
+                        android:id="@+id/switch_share"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/check_in_share_label" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ── Motivation + submit ─────────────────────────── -->
 
         <TextView
             android:id="@+id/text_motivation"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="24dp"
             android:gravity="center"
             android:text="@string/check_in_motivation"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="@color/checkin_muted"
-            android:textStyle="italic"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/switch_share" />
-
-        <!-- ── Submit ─────────────────────────────────────────── -->
+            android:textColor="@color/on_surface_variant"
+            android:textStyle="italic" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_submit_checkin"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:paddingTop="16dp"
@@ -231,11 +252,9 @@
             android:text="@string/check_in_submit"
             android:textSize="17sp"
             android:textStyle="bold"
-            android:textColor="@color/checkin_accent_on"
-            app:backgroundTint="@color/checkin_accent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_motivation" />
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="50dp" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+
 </ScrollView>

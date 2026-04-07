@@ -15,7 +15,8 @@ public class MainPagerAdapter extends FragmentStateAdapter {
     static final int TAB_CHECK_IN = 1;
     static final int TAB_JOURNAL = 2;
     static final int TAB_CIRCLES = 3;
-    static final int TAB_COUNT = 4;
+    static final int TAB_RESOURCES = 4;
+    static final int TAB_COUNT = 5;
 
     public MainPagerAdapter(@NonNull FragmentActivity activity) {
         super(activity);
@@ -28,7 +29,8 @@ public class MainPagerAdapter extends FragmentStateAdapter {
             case TAB_HOME:     return new HomeFragment();
             case TAB_CHECK_IN: return new CheckInFragment();
             case TAB_JOURNAL:  return new JournalFragment();
-            case TAB_CIRCLES:  return new CirclesFragment();
+            case TAB_CIRCLES:    return new CirclesFragment();
+            case TAB_RESOURCES:  return new ResourcesFragment();
             default: throw new IllegalArgumentException("Unexpected tab position: " + position);
         }
     }

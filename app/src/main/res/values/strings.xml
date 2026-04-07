@@ -9,6 +9,16 @@
     <string name="nav_check_in">Check-In</string>
     <string name="nav_journal">Journal</string>
     <string name="nav_circles">Circles</string>
+    <string name="nav_resources">Resources</string>
+
+    <!-- Resources screen -->
+    <string name="resources_title">Resources</string>
+    <string name="resources_subtitle">Mental health support, tools &amp; hotlines.</string>
+
+    <!-- Home quick-action cards -->
+    <string name="home_quick_actions_label">Quick Actions</string>
+    <string name="home_action_checkin_sub">Track your mood</string>
+    <string name="home_action_journal_sub">Reflect &amp; grow</string>
 
     <!-- Home screen -->
     <string name="home_greeting">Good morning!</string>
@@ -52,6 +62,7 @@
     <string name="check_in_saved">Check-in saved!</string>
 
     <!-- Journal screen -->
+    <string name="journal_screen_subtitle">Your private space to reflect.</string>
     <string name="journal_new_entry_title">New Journal Entry</string>
     <string name="journal_entry_hint">What\'s on your mind?</string>
     <string name="journal_mood_tag_hint">Mood tag (e.g. Grateful, Anxious)</string>

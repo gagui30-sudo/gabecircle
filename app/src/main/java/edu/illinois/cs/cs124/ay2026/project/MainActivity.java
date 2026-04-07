@@ -18,7 +18,8 @@ public class MainActivity extends AppCompatActivity {
         R.id.nav_home,
         R.id.nav_check_in,
         R.id.nav_journal,
-        R.id.nav_circles
+        R.id.nav_circles,
+        R.id.nav_resources
     };
 
     @Override

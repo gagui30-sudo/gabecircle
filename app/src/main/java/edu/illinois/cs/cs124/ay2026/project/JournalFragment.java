@@ -72,6 +72,9 @@ public class JournalFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Prompt card gradient (lavender).
+        applyGradient(view.findViewById(R.id.prompt_card_container), 0xFFC4B5FD, 0xFF8B5CF6);
+
         // Set up the journal entry list.
         RecyclerView recyclerView = view.findViewById(R.id.recycler_journal);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -334,6 +337,16 @@ public class JournalFragment extends Fragment {
             }
         }
         return positiveCount >= 2 ? Sentiment.POSITIVE : Sentiment.NEUTRAL;
+    }
+
+    private void applyGradient(View container, int colorStart, int colorEnd) {
+        GradientDrawable gradient = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{colorStart, colorEnd}
+        );
+        float radius = requireContext().getResources().getDisplayMetrics().density * 24;
+        gradient.setCornerRadius(radius);
+        container.setBackground(gradient);
     }
 
     private int dpToPx(int dp) {

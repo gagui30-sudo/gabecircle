@@ -1,20 +1,15 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
-import android.animation.ArgbEvaluator;
-import android.animation.ValueAnimator;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
@@ -28,14 +23,12 @@ import java.util.List;
 /**
  * Dashboard / home screen.
  *
- * <p>Shows a time-based greeting, a circle selector dropdown, draggable decorative bubbles,
- * and today's check-in status.
+ * <p>Shows a time-based greeting, a circle selector dropdown, two gradient quick-action
+ * cards (Check-In and Journal), and today's check-in status.
  */
 public class HomeFragment extends Fragment {
 
     private int selectedCircleId = -1;
-    private int currentBgColor;
-    private int[] circleColors;
     private List<Circle> currentCircles = Collections.emptyList();
 
     @Nullable
@@ -64,48 +57,37 @@ public class HomeFragment extends Fragment {
         }
         greetingText.setText(greetingRes);
 
-        // Background color palette — cycles across circles by position.
-        circleColors = new int[]{
-            ContextCompat.getColor(requireContext(), R.color.bg_circle_family),
-            ContextCompat.getColor(requireContext(), R.color.bg_circle_friends),
-            ContextCompat.getColor(requireContext(), R.color.bg_circle_support)
-        };
-        currentBgColor = ContextCompat.getColor(requireContext(), R.color.background);
-
-        // Set up the circle dropdown.
+        // Circle dropdown.
         AutoCompleteTextView dropdown = view.findViewById(R.id.dropdown_circles);
         dropdown.setOnItemClickListener((parent, v, position, id) -> {
             if (position == currentCircles.size()) {
-                // "Add a Circle" selected — navigate to the Circles tab.
                 dropdown.dismissDropDown();
                 BottomNavigationView bottomNav =
                         requireActivity().findViewById(R.id.bottom_navigation);
                 bottomNav.setSelectedItemId(R.id.nav_circles);
             } else {
-                // A real circle was selected — update the background.
                 selectedCircleId = currentCircles.get(position).getId();
-                int targetColor = circleColors[position % circleColors.length];
-                animateBackground(view, currentBgColor, targetColor);
-                currentBgColor = targetColor;
             }
         });
 
-        // Observe circles from the database and refresh the dropdown on every change.
         AppDatabase db = AppDatabase.getInstance(requireContext());
         db.circleDao().getAll().observe(getViewLifecycleOwner(), circles -> {
             if (circles == null) return;
             currentCircles = circles;
-            refreshDropdown(dropdown, view);
+            refreshDropdown(dropdown);
         });
 
-        // Make all decorative bubbles draggable.
-        makeDraggable(view.findViewById(R.id.bubble_main));
-        makeDraggable(view.findViewById(R.id.bubble_decor_1));
-        makeDraggable(view.findViewById(R.id.bubble_decor_2));
-        makeDraggable(view.findViewById(R.id.bubble_decor_3));
-        makeDraggable(view.findViewById(R.id.bubble_decor_4));
+        // Quick-action cards — each gets a gradient and a nav click listener.
+        applyGradient(view.findViewById(R.id.card_action_checkin), 0xFFBAE6FD, 0xFF38BDF8);
+        applyGradient(view.findViewById(R.id.card_action_journal), 0xFFC4B5FD, 0xFF8B5CF6);
 
-        // Show the latest check-in status.
+        BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_navigation);
+        view.findViewById(R.id.card_action_checkin).setOnClickListener(
+                v -> bottomNav.setSelectedItemId(R.id.nav_check_in));
+        view.findViewById(R.id.card_action_journal).setOnClickListener(
+                v -> bottomNav.setSelectedItemId(R.id.nav_journal));
+
+        // Today's check-in status.
         TextView checkInStatusText = view.findViewById(R.id.text_checkin_status);
         db.checkInDao().getAll().observe(getViewLifecycleOwner(), (List<CheckIn> checkIns) -> {
             if (checkIns == null || checkIns.isEmpty()) {
@@ -120,11 +102,7 @@ public class HomeFragment extends Fragment {
 
     // ──────────────────────── Dropdown ────────────────────────
 
-    /**
-     * Rebuilds the dropdown adapter from {@code currentCircles} and restores the selection.
-     * The last item is always the "Add a Circle" action.
-     */
-    private void refreshDropdown(AutoCompleteTextView dropdown, View rootView) {
+    private void refreshDropdown(AutoCompleteTextView dropdown) {
         List<String> items = new ArrayList<>();
         int selectedIndex = 0;
 
@@ -142,72 +120,24 @@ public class HomeFragment extends Fragment {
                 requireContext(), android.R.layout.simple_dropdown_item_1line, items);
         dropdown.setAdapter(adapter);
 
-        // Show the selected circle name without triggering the filter.
         if (!currentCircles.isEmpty()) {
             dropdown.setText(currentCircles.get(selectedIndex).getName(), false);
-            int color = circleColors[selectedIndex % circleColors.length];
-            rootView.setBackgroundColor(color);
-            currentBgColor = color;
         }
     }
 
-    // ──────────────────────── Bubble drag interaction ────────────────────────
+    // ──────────────────────── Helpers ────────────────────────
 
     /**
-     * Lets the user drag {@code bubble} freely; on release it springs back to its
-     * original layout position with a gentle overshoot bounce.
+     * Applies a top-left → bottom-right gradient with rounded corners to {@code container}.
+     * Matches the style used by ResourceCategoryAdapter for the category cards.
      */
-    private void makeDraggable(View bubble) {
-        float[] offset = new float[2];
-        bubble.setOnTouchListener((v, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    offset[0] = v.getTranslationX() - event.getRawX();
-                    offset[1] = v.getTranslationY() - event.getRawY();
-                    v.animate().cancel();
-                    // Block the ViewPager2 from stealing this touch as a horizontal swipe.
-                    v.getParent().requestDisallowInterceptTouchEvent(true);
-                    // Scale up slightly to give a "lifted" feel.
-                    v.animate()
-                            .scaleX(1.15f)
-                            .scaleY(1.15f)
-                            .setDuration(150)
-                            .setInterpolator(new DecelerateInterpolator())
-                            .start();
-                    break;
-                case MotionEvent.ACTION_MOVE:
-                    v.setTranslationX(event.getRawX() + offset[0]);
-                    v.setTranslationY(event.getRawY() + offset[1]);
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    // Re-enable ViewPager2 swipe now that the drag is done.
-                    v.getParent().requestDisallowInterceptTouchEvent(false);
-                    // Spring back to origin and scale back to normal simultaneously.
-                    v.animate()
-                            .translationX(0)
-                            .translationY(0)
-                            .scaleX(1.0f)
-                            .scaleY(1.0f)
-                            .setDuration(600)
-                            .setInterpolator(new OvershootInterpolator(1.5f))
-                            .start();
-                    break;
-                default:
-                    break;
-            }
-            return true;
-        });
-    }
-
-    // ──────────────────────── Background animation ────────────────────────
-
-    /** Smoothly transitions the background color of {@code view} from {@code from} to {@code to}. */
-    private void animateBackground(View view, int from, int to) {
-        ValueAnimator animator = ValueAnimator.ofObject(new ArgbEvaluator(), from, to);
-        animator.setDuration(400);
-        animator.addUpdateListener(
-                animation -> view.setBackgroundColor((int) animation.getAnimatedValue()));
-        animator.start();
+    private void applyGradient(View container, int colorStart, int colorEnd) {
+        GradientDrawable gradient = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{colorStart, colorEnd}
+        );
+        float radius = requireContext().getResources().getDisplayMetrics().density * 24;
+        gradient.setCornerRadius(radius);
+        container.setBackground(gradient);
     }
 }

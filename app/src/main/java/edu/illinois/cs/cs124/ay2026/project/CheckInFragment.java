@@ -1,5 +1,6 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -45,6 +46,9 @@ public class CheckInFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Mood card gradient (sky blue).
+        applyGradient(view.findViewById(R.id.mood_card_container), 0xFFBAE6FD, 0xFF38BDF8);
+
         // Ritual header — today's date and a rotating daily affirmation.
         TextView dateText = view.findViewById(R.id.text_checkin_date);
         dateText.setText(new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(new Date()));
@@ -80,6 +84,16 @@ public class CheckInFragment extends Fragment {
         });
 
         submitButton.setOnClickListener(v -> saveCheckIn(noteInput, shareSwitch));
+    }
+
+    private void applyGradient(View container, int colorStart, int colorEnd) {
+        GradientDrawable gradient = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{colorStart, colorEnd}
+        );
+        float radius = requireContext().getResources().getDisplayMetrics().density * 24;
+        gradient.setCornerRadius(radius);
+        container.setBackground(gradient);
     }
 
     /** Validates input then persists the check-in to Room on a background thread. */

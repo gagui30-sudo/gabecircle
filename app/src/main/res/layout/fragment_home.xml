@@ -1,234 +1,233 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
     android:background="@drawable/bg_gradient">
 
-    <!--
-        Guideline: bottom of header / top of bubble field (~34% down).
-        Leaving more room for the large heading.
-    -->
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline_bubble_top"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.34" />
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="44dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="24dp">
 
-    <!-- Guideline: bottom of bubble field / top of check-in card (~72% down) -->
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline_bubble_bottom"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.72" />
+        <!-- ── Greeting ──────────────────────────────────── -->
 
-    <!-- ===== Header ===== -->
-
-    <!--
-        Greeting — Transit style: large, bold, left-aligned.
-        This is the "hero text" of the screen.
-    -->
-    <TextView
-        android:id="@+id/text_greeting"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="40dp"
-        android:layout_marginEnd="24dp"
-        android:text="@string/home_greeting"
-        android:textAppearance="?attr/textAppearanceHeadlineLarge"
-        android:textColor="@color/on_background"
-        android:textStyle="bold"
-        android:letterSpacing="-0.02"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/text_tagline"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="24dp"
-        android:text="@string/home_tagline"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textColor="@color/on_surface_variant"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/text_greeting" />
-
-    <!-- Circle selector dropdown — compact, right below tagline -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/layout_circle_dropdown"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="24dp"
-        android:hint="@string/home_circle_label"
-        app:boxCornerRadiusBottomEnd="50dp"
-        app:boxCornerRadiusBottomStart="50dp"
-        app:boxCornerRadiusTopEnd="50dp"
-        app:boxCornerRadiusTopStart="50dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/text_tagline">
-
-        <AutoCompleteTextView
-            android:id="@+id/dropdown_circles"
+        <TextView
+            android:id="@+id/text_greeting"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/home_circle_label"
-            android:inputType="none"
+            android:text="@string/home_greeting"
+            android:textAppearance="?attr/textAppearanceHeadlineLarge"
+            android:textColor="@color/on_background"
+            android:textStyle="bold"
+            android:letterSpacing="-0.02" />
+
+        <TextView
+            android:id="@+id/text_tagline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/home_tagline"
             android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="@color/on_background" />
+            android:textColor="@color/on_surface_variant" />
 
-    </com.google.android.material.textfield.TextInputLayout>
+        <!-- ── Circle selector ───────────────────────────── -->
 
-    <!-- ===== Bubble field (decorative + draggable) ===== -->
-
-    <!-- Bubble — top-left, lavender -->
-    <View
-        android:id="@+id/bubble_decor_1"
-        android:layout_width="90dp"
-        android:layout_height="90dp"
-        android:layout_marginStart="20dp"
-        android:background="@drawable/bubble_lavender"
-        app:layout_constraintBottom_toTopOf="@id/guideline_bubble_bottom"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/guideline_bubble_top"
-        app:layout_constraintVertical_bias="0.10" />
-
-    <!-- Bubble — top-right, sage -->
-    <View
-        android:id="@+id/bubble_decor_2"
-        android:layout_width="105dp"
-        android:layout_height="105dp"
-        android:layout_marginEnd="16dp"
-        android:background="@drawable/bubble_sage"
-        app:layout_constraintBottom_toTopOf="@id/guideline_bubble_bottom"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/guideline_bubble_top"
-        app:layout_constraintVertical_bias="0.20" />
-
-    <!-- Center bubble — primary interaction element, teal -->
-    <TextView
-        android:id="@+id/bubble_main"
-        android:layout_width="160dp"
-        android:layout_height="160dp"
-        android:background="@drawable/bubble_teal"
-        android:gravity="center"
-        android:padding="18dp"
-        android:text="@string/home_bubble_main"
-        android:textAppearance="?attr/textAppearanceTitleSmall"
-        android:textColor="@color/on_background"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/guideline_bubble_bottom"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/guideline_bubble_top"
-        app:layout_constraintVertical_bias="0.48" />
-
-    <!-- Bubble — bottom-left, teal -->
-    <View
-        android:id="@+id/bubble_decor_3"
-        android:layout_width="115dp"
-        android:layout_height="115dp"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/bubble_teal"
-        app:layout_constraintBottom_toTopOf="@id/guideline_bubble_bottom"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/guideline_bubble_top"
-        app:layout_constraintVertical_bias="0.80" />
-
-    <!-- Bubble — bottom-right, lavender -->
-    <View
-        android:id="@+id/bubble_decor_4"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_marginEnd="30dp"
-        android:background="@drawable/bubble_lavender"
-        app:layout_constraintBottom_toTopOf="@id/guideline_bubble_bottom"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/guideline_bubble_top"
-        app:layout_constraintVertical_bias="0.88" />
-
-    <!-- ===== Check-in status card (Transit-style: information-dense, clean) ===== -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/card_checkin_status"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="16dp"
-        app:cardBackgroundColor="#D0FFFFFF"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="0dp"
-        app:strokeColor="#80FFFFFF"
-        app:strokeWidth="1dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layout_circle_dropdown"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="20dp"
-            android:paddingTop="18dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="18dp">
+            android:layout_marginTop="16dp"
+            android:hint="@string/home_circle_label"
+            app:boxCornerRadiusBottomEnd="50dp"
+            app:boxCornerRadiusBottomStart="50dp"
+            app:boxCornerRadiusTopEnd="50dp"
+            app:boxCornerRadiusTopStart="50dp">
 
-            <!-- "TODAY'S CHECK-IN" label — Transit-style section badge -->
-            <TextView
-                android:id="@+id/text_card_label"
-                android:layout_width="wrap_content"
+            <AutoCompleteTextView
+                android:id="@+id/dropdown_circles"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/chip_primary"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
-                android:text="@string/home_today_checkin_title"
-                android:textAllCaps="true"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="@color/primary"
-                android:letterSpacing="0.08"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:id="@+id/text_card_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/home_today_checkin_title"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="@color/on_surface"
-                android:textStyle="bold"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/text_card_label" />
-
-            <TextView
-                android:id="@+id/text_checkin_status"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/home_no_checkin_yet"
+                android:hint="@string/home_circle_label"
+                android:inputType="none"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="@color/on_surface_variant"
-                android:lineSpacingMultiplier="1.3"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/text_card_label" />
+                android:textColor="@color/on_background" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </com.google.android.material.card.MaterialCardView>
+        </com.google.android.material.textfield.TextInputLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- ── Section label ─────────────────────────────── -->
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/chip_primary"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="4dp"
+            android:text="@string/home_quick_actions_label"
+            android:textAllCaps="true"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="@color/primary"
+            android:letterSpacing="0.08" />
+
+        <!-- ── Quick-action cards ─────────────────────────
+             Two gradient bubble cards side by side.
+             Gradient backgrounds are applied programmatically in HomeFragment.
+        ─────────────────────────────────────────────────── -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:weightSum="2">
+
+            <!-- Check-In card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="6dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:id="@+id/card_action_checkin"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="💙"
+                        android:textSize="36sp"
+                        android:layout_marginBottom="12dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nav_check_in"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="#FF111827"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/home_action_checkin_sub"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="#99111827" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Journal card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="6dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:id="@+id/card_action_journal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📔"
+                        android:textSize="36sp"
+                        android:layout_marginBottom="12dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nav_journal"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="#FF111827"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/home_action_journal_sub"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="#99111827" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+        <!-- ── Today's status card ───────────────────────── -->
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/chip_primary"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/home_today_checkin_title"
+                    android:textAllCaps="true"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="@color/primary"
+                    android:letterSpacing="0.08" />
+
+                <TextView
+                    android:id="@+id/text_checkin_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/home_no_checkin_yet"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="@color/on_surface_variant"
+                    android:lineSpacingMultiplier="1.3" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+</ScrollView>
