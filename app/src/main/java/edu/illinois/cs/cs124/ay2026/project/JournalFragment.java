@@ -29,7 +29,6 @@ import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.Executors;
 
@@ -311,32 +310,15 @@ public class JournalFragment extends Fragment {
     // Sentiment analysis
     // -------------------------------------------------------------------------
 
-    private enum Sentiment {
-        POSITIVE, CONCERNING, NEUTRAL
-    }
-
     /**
-     * Scans the entry text for emotionally significant words.
-     *
-     * <p>CONCERNING is checked first because false negatives here are more costly than false
-     * positives. POSITIVE requires at least two positive words to reduce false positives.
+     * Delegates to {@link SentimentAnalyzer}, loading the word lists from resources
+     * so they remain easy to edit in arrays.xml.
      */
-    private Sentiment analyzeEntry(String content) {
-        String lower = content.toLowerCase(Locale.getDefault());
-
-        for (String word : getResources().getStringArray(R.array.concerning_words)) {
-            if (lower.contains(word)) {
-                return Sentiment.CONCERNING;
-            }
-        }
-
-        int positiveCount = 0;
-        for (String word : getResources().getStringArray(R.array.positive_words)) {
-            if (lower.contains(word)) {
-                positiveCount++;
-            }
-        }
-        return positiveCount >= 2 ? Sentiment.POSITIVE : Sentiment.NEUTRAL;
+    private SentimentAnalyzer.Sentiment analyzeEntry(String content) {
+        SentimentAnalyzer analyzer = new SentimentAnalyzer(
+                getResources().getStringArray(R.array.concerning_words),
+                getResources().getStringArray(R.array.positive_words));
+        return analyzer.analyze(content);
     }
 
     private void applyGradient(View container, int colorStart, int colorEnd) {

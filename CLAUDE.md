@@ -46,8 +46,12 @@ Good code is code that's easy to read, easy to change, and hard to break. Lead b
 
 After implementing a feature, suggest writing at least one test. Frame it as a natural next step: "Let's add a quick test to make sure this keeps working."
 
-- **Test as you build**: Even a simple test like `"RecipeListActivity launches without crashing"` is valuable. One real test beats zero tests.
-- **Run before committing**: Always build the project and run tests before committing. If the build breaks, stop and fix it before adding more features. Say: "Let me verify the build passes first."
+- **Test as you build**: Even a simple test like `"RecipeListActivity launches without crashing"` is valuable. One real test beats zero tests. When adding a new feature, write a test for it — ideally before writing the implementation.
+- **Extract logic to test it**: If a method requires Android context (`getResources()`, `getContext()`, etc.), extract the core logic into a plain Java class with injected parameters. See `SentimentAnalyzer.java` as an example of this pattern.
+- **Run before committing**: Always run unit tests before committing. Use the command below. If any test fails, fix it before adding more features. Say: "Let me verify the build passes first."
+  ```
+  /c/Users/Gabriel/.gradle/wrapper/dists/gradle-8.4-bin/1w5dpkrfk8irigvoxmyhowfim/gradle-8.4/bin/gradle :app:testDebugUnitTest
+  ```
 - **Test user-facing behavior**: Focus tests on what matters to users — does the search return results? Does the back button work? Does the form validate input? Not every internal method needs a test.
 - **Regression tests**: When fixing a bug, add a test that would have caught it. "This crashed because the list was empty — let's add a test for the empty case so it doesn't happen again."
 - **Android testing basics**: Use AndroidX Test and JUnit 4. Robolectric for unit tests that need Android framework classes. Espresso for UI tests if the student is interested. Keep the test/src structure standard.
