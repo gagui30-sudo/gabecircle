@@ -2,9 +2,11 @@ package edu.illinois.cs.cs124.ay2026.project;
 
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -12,13 +14,17 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 
@@ -49,14 +55,12 @@ public class CheckInFragment extends Fragment {
         // Mood card gradient (sky blue).
         applyGradient(view.findViewById(R.id.mood_card_container), 0xFFBAE6FD, 0xFF38BDF8);
 
-        // Ritual header — today's date and a rotating daily affirmation.
+        // Ritual header — today's date, then an AI-personalized prompt below it.
         TextView dateText = view.findViewById(R.id.text_checkin_date);
         dateText.setText(new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(new Date()));
 
-        String[] affirmations = getResources().getStringArray(R.array.checkin_affirmations);
-        int dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
-        ((TextView) view.findViewById(R.id.text_checkin_affirmation))
-                .setText(affirmations[dayOfYear % affirmations.length]);
+        TextView aiPromptText = view.findViewById(R.id.text_ai_prompt);
+        loadAiPrompt(aiPromptText);
 
         SeekBar moodSeekBar = view.findViewById(R.id.seekbar_mood);
         TextView moodValueLabel = view.findViewById(R.id.text_mood_value);
@@ -84,12 +88,85 @@ public class CheckInFragment extends Fragment {
         });
 
         submitButton.setOnClickListener(v -> saveCheckIn(noteInput, shareSwitch));
+
+        setupHistory(view);
+    }
+
+    private void setupHistory(View view) {
+        LinearLayout historySection = view.findViewById(R.id.section_history);
+        RecyclerView recycler = view.findViewById(R.id.recycler_history);
+        TextView toggleText = view.findViewById(R.id.text_history_toggle);
+
+        CheckInHistoryAdapter adapter = new CheckInHistoryAdapter();
+        recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        recycler.setAdapter(adapter);
+
+        // Show the section and update the list whenever check-ins change.
+        AppDatabase.getInstance(requireContext())
+                .checkInDao()
+                .getAllDescending()
+                .observe(getViewLifecycleOwner(), checkIns -> {
+                    if (checkIns != null && !checkIns.isEmpty()) {
+                        adapter.setItems(checkIns);
+                        historySection.setVisibility(View.VISIBLE);
+                    } else {
+                        historySection.setVisibility(View.GONE);
+                    }
+                });
+
+        // Toggle show/hide the recycler on tap.
+        toggleText.setOnClickListener(v -> {
+            if (recycler.getVisibility() == View.VISIBLE) {
+                recycler.setVisibility(View.GONE);
+                toggleText.setText("Show");
+            } else {
+                recycler.setVisibility(View.VISIBLE);
+                toggleText.setText("Hide");
+            }
+        });
     }
 
     @Override
     public void onResume() {
         super.onResume();
         TimeGradient.apply(getView());
+    }
+
+    /**
+     * Fetches recent mood scores from Room, then asks Claude to generate a personalized prompt.
+     * Runs entirely on a background thread; posts the result back to the UI thread when done.
+     */
+    private void loadAiPrompt(TextView promptView) {
+        String apiKey = BuildConfig.CLAUDE_API_KEY;
+        if (apiKey.isEmpty()) {
+            promptView.setText("Add your Claude API key to local.properties to enable AI prompts.");
+            return;
+        }
+
+        AppDatabase db = AppDatabase.getInstance(requireContext());
+        ClaudeApiClient claude = new ClaudeApiClient(apiKey);
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            // Fetch the last 5 check-ins to inform the prompt.
+            List<CheckIn> recent = db.checkInDao().getRecent(5);
+            List<Integer> scores = new ArrayList<>();
+            for (CheckIn c : recent) {
+                scores.add(c.getMoodScore());
+            }
+
+            try {
+                String prompt = claude.generateCheckInPrompt(scores);
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() -> promptView.setText(prompt));
+                }
+            } catch (IOException e) {
+                Log.e("ClaudeApi", "Failed to load AI prompt", e);
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() ->
+                            promptView.setText("How are you feeling today?"));
+                }
+            }
+        });
     }
 
     private void applyGradient(View container, int colorStart, int colorEnd) {

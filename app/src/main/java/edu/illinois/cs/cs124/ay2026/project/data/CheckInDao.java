@@ -17,4 +17,12 @@ public interface CheckInDao {
     /** Return all check-ins ordered from oldest to newest, wrapped in LiveData. */
     @Query("SELECT * FROM check_ins ORDER BY timestamp ASC")
     LiveData<List<CheckIn>> getAll();
+
+    /** Return all check-ins newest first, for the history list. */
+    @Query("SELECT * FROM check_ins ORDER BY timestamp DESC")
+    LiveData<List<CheckIn>> getAllDescending();
+
+    /** Return the most recent {@code limit} check-ins, newest first. Used to personalize AI prompts. */
+    @Query("SELECT * FROM check_ins ORDER BY timestamp DESC LIMIT :limit")
+    List<CheckIn> getRecent(int limit);
 }
