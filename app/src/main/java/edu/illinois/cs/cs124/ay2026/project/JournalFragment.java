@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -79,6 +80,7 @@ public class JournalFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new JournalAdapter();
         recyclerView.setAdapter(adapter);
+        attachSwipeToDelete(recyclerView);
 
         TextView emptyState = view.findViewById(R.id.text_empty_state);
 
@@ -319,6 +321,102 @@ public class JournalFragment extends Fragment {
                 getResources().getStringArray(R.array.concerning_words),
                 getResources().getStringArray(R.array.positive_words));
         return analyzer.analyze(content);
+    }
+
+    // -------------------------------------------------------------------------
+    // Swipe-to-delete
+    // -------------------------------------------------------------------------
+
+    /**
+     * Attaches an {@link androidx.recyclerview.widget.ItemTouchHelper} that lets the user swipe
+     * any entry card left or right to delete it. A red background with a "Delete" label slides
+     * in behind the card as it moves. On release, the entry is removed from Room and a Snackbar
+     * with an Undo action appears.
+     */
+    private void attachSwipeToDelete(RecyclerView recyclerView) {
+        ItemTouchHelper.SimpleCallback callback =
+                new ItemTouchHelper.SimpleCallback(0,
+                        ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+
+            private final android.graphics.Paint bgPaint = buildBgPaint();
+            private final android.graphics.Paint labelPaint = buildLabelPaint();
+
+            @Override
+            public boolean onMove(@NonNull RecyclerView rv,
+                                  @NonNull RecyclerView.ViewHolder vh,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                return false; // drag-and-drop not supported
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                if (position == RecyclerView.NO_ID) return;
+                JournalEntry entry = adapter.getEntryAt(position);
+                deleteEntry(entry);
+                View root = getView();
+                if (root == null) return;
+                Snackbar.make(root, R.string.journal_deleted, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.action_undo, v -> reinsertEntry(entry))
+                        .show();
+            }
+
+            @Override
+            public void onChildDraw(@NonNull android.graphics.Canvas c,
+                                    @NonNull RecyclerView rv,
+                                    @NonNull RecyclerView.ViewHolder vh,
+                                    float dX, float dY, int actionState,
+                                    boolean isCurrentlyActive) {
+                View item = vh.itemView;
+                // Draw red background in the revealed area.
+                android.graphics.RectF bg;
+                if (dX > 0) {
+                    bg = new android.graphics.RectF(item.getLeft(), item.getTop(),
+                            item.getLeft() + dX, item.getBottom());
+                } else {
+                    bg = new android.graphics.RectF(item.getRight() + dX, item.getTop(),
+                            item.getRight(), item.getBottom());
+                }
+                c.drawRoundRect(bg, dpToPx(20), dpToPx(20), bgPaint);
+
+                // Draw "Delete" label centred in the revealed strip.
+                float labelX = dX > 0
+                        ? item.getLeft() + bg.width() / 2f
+                        : item.getRight() - bg.width() / 2f;
+                float labelY = item.getTop() + item.getHeight() / 2f
+                        - (labelPaint.descent() + labelPaint.ascent()) / 2f;
+                c.drawText(getString(R.string.action_delete), labelX, labelY, labelPaint);
+
+                super.onChildDraw(c, rv, vh, dX, dY, actionState, isCurrentlyActive);
+            }
+
+            private android.graphics.Paint buildBgPaint() {
+                android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                p.setColor(0xFFE53935); // Material Red 600
+                return p;
+            }
+
+            private android.graphics.Paint buildLabelPaint() {
+                android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                p.setColor(android.graphics.Color.WHITE);
+                p.setTextSize(dpToPx(14));
+                p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                return p;
+            }
+        };
+
+        new ItemTouchHelper(callback).attachToRecyclerView(recyclerView);
+    }
+
+    private void deleteEntry(JournalEntry entry) {
+        Executors.newSingleThreadExecutor().execute(() ->
+                AppDatabase.getInstance(requireContext()).journalEntryDao().delete(entry));
+    }
+
+    private void reinsertEntry(JournalEntry entry) {
+        Executors.newSingleThreadExecutor().execute(() ->
+                AppDatabase.getInstance(requireContext()).journalEntryDao().insert(entry));
     }
 
     private void applyGradient(View container, int colorStart, int colorEnd) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Group / circles icon used by the Circles tab.
-    Source: Material Symbols "group" (Apache 2.0).
+    Seedling / sprout icon representing growth, new beginnings, and healthy habits.
+    Custom vector path for the Welcome tab.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -10,8 +10,24 @@
     android:viewportHeight="24"
     android:tint="?attr/colorControlNormal">
 
+    <!-- Stem -->
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M16,11c1.66,0 2.99,-1.34 2.99,-3S17.66,5 16,5c-1.66,0 -3,1.34 -3,3s1.34,3 3,3zM8,11c1.66,0 2.99,-1.34 2.99,-3S9.66,5 8,5C6.34,5 5,6.34 5,8s1.34,3 3,3zM8,13c-2.33,0 -7,1.17 -7,3.5L1,19h14v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5zM16,13c-0.29,0 -0.62,0.02 -0.97,0.05 1.16,0.84 1.97,1.97 1.97,3.45L17,19h6v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5z" />
+        android:pathData="M11,15 L11,20 L13,20 L13,15 Z" />
+
+    <!-- Left leaf: curves up-left from the stem and back -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,15 C10,14 5,10 7,6 C9,3 13,9 12,15 Z" />
+
+    <!-- Right leaf: mirror of left -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,15 C14,14 19,10 17,6 C15,3 11,9 12,15 Z" />
+
+    <!-- New top bud: small teardrop showing fresh growth -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,10 C11,8 11,5 12,4 C13,5 13,8 12,10 Z" />
 
 </vector>

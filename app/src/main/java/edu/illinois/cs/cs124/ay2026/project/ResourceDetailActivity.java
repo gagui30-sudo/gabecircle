@@ -1,18 +1,12 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import androidx.core.graphics.drawable.DrawableCompat;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import edu.illinois.cs.cs124.ay2026.project.data.ResourceCategory;
@@ -45,13 +39,6 @@ public class ResourceDetailActivity extends AppCompatActivity {
     }
 
     private void setupHeader(ResourceCategory category) {
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("");
-        }
-
         // Paint the header with the category's gradient.
         View headerBg = findViewById(R.id.header_background);
         GradientDrawable gradient = new GradientDrawable(
@@ -60,12 +47,6 @@ public class ResourceDetailActivity extends AppCompatActivity {
         );
         headerBg.setBackground(gradient);
 
-        // Tint the back arrow white for contrast on the colored header.
-        Drawable navIcon = toolbar.getNavigationIcon();
-        if (navIcon != null) {
-            DrawableCompat.setTint(DrawableCompat.wrap(navIcon), Color.WHITE);
-        }
-
         TextView textEmoji = findViewById(R.id.text_detail_emoji);
         TextView textTitle = findViewById(R.id.text_detail_title);
         TextView textSubtitle = findViewById(R.id.text_detail_subtitle);
@@ -73,6 +54,8 @@ public class ResourceDetailActivity extends AppCompatActivity {
         textEmoji.setText(category.emoji);
         textTitle.setText(category.title);
         textSubtitle.setText(category.subtitle);
+
+        findViewById(R.id.button_back).setOnClickListener(v -> finish());
     }
 
     private void setupList(ResourceCategory category) {
@@ -95,12 +78,4 @@ public class ResourceDetailActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem menuItem) {
-        if (menuItem.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return super.onOptionsItemSelected(menuItem);
-    }
 }

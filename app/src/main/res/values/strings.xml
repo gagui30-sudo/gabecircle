@@ -72,6 +72,7 @@
     <string name="journal_respond_button">Respond to this prompt</string>
     <string name="journal_empty_state">No entries yet.\nTap + to write your first entry.</string>
     <string name="journal_saved">Entry saved.</string>
+    <string name="journal_deleted">Entry deleted.</string>
     <string name="journal_sentiment_positive">Sounds like things are going well — keep reflecting!</string>
     <string name="journal_sentiment_concern_title">We noticed something</string>
     <string name="journal_sentiment_concern_message">It sounds like you might be going through a tough time. You\'re not alone — talking to someone you trust or a mental health professional can help.\n\nIf you\'re in crisis, please reach out to the 988 Suicide &amp; Crisis Lifeline by calling or texting 988.</string>
@@ -82,6 +83,18 @@
     <string name="action_next">Next</string>
     <string name="action_back">Back</string>
     <string name="action_get_started">Get Started</string>
+    <string name="action_undo">Undo</string>
+
+    <!-- Welcome tab — feature cards -->
+    <string name="welcome_features_label">WHAT YOU\'LL FIND INSIDE</string>
+    <string name="welcome_feature_checkin_title">Check-In</string>
+    <string name="welcome_feature_checkin_desc">Track your mood daily</string>
+    <string name="welcome_feature_journal_title">Journal</string>
+    <string name="welcome_feature_journal_desc">Reflect &amp; grow privately</string>
+    <string name="welcome_feature_circles_title">Circles</string>
+    <string name="welcome_feature_circles_desc">Stay connected with your group</string>
+    <string name="welcome_feature_resources_title">Resources</string>
+    <string name="welcome_feature_resources_desc">Mental health support &amp; tools</string>
 
     <!-- Onboarding — Welcome -->
     <string name="onboarding_welcome_title">Welcome to Circle</string>

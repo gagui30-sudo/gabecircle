@@ -27,6 +27,11 @@ public class JournalAdapter extends RecyclerView.Adapter<JournalAdapter.EntryVie
         notifyDataSetChanged();
     }
 
+    /** Returns the entry at the given adapter position. */
+    public JournalEntry getEntryAt(int position) {
+        return entries.get(position);
+    }
+
     @NonNull
     @Override
     public EntryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -48,6 +53,7 @@ public class JournalAdapter extends RecyclerView.Adapter<JournalAdapter.EntryVie
         } else {
             holder.contentPreviewText.setText(content);
         }
+
     }
 
     @Override
