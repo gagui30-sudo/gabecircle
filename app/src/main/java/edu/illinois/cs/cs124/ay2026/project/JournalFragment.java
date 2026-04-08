@@ -118,6 +118,12 @@ public class JournalFragment extends Fragment {
      * Opens the new-entry dialog. When {@code prompt} is non-null, a reminder card showing the
      * prompt appears at the top so the user can write in response to it.
      */
+    @Override
+    public void onResume() {
+        super.onResume();
+        TimeGradient.apply(getView());
+    }
+
     private void showNewEntryDialog(@Nullable String prompt) {
         View dialogView = LayoutInflater.from(requireContext())
                 .inflate(R.layout.dialog_new_journal_entry, null);

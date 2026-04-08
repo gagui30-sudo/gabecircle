@@ -36,6 +36,12 @@ public class ResourcesFragment extends Fragment {
         ));
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        TimeGradient.apply(getView());
+    }
+
     private void openCategory(ResourceCategory category) {
         Intent intent = new Intent(requireContext(), ResourceDetailActivity.class);
         intent.putExtra(ResourceDetailActivity.EXTRA_CATEGORY_ID, category.id);

@@ -131,6 +131,12 @@ public class HomeFragment extends Fragment {
      * Applies a top-left → bottom-right gradient with rounded corners to {@code container}.
      * Matches the style used by ResourceCategoryAdapter for the category cards.
      */
+    @Override
+    public void onResume() {
+        super.onResume();
+        TimeGradient.apply(getView());
+    }
+
     private void applyGradient(View container, int colorStart, int colorEnd) {
         GradientDrawable gradient = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,

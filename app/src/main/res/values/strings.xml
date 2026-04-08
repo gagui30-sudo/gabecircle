@@ -36,6 +36,12 @@
     <string name="home_circle_label">Your Circle</string>
     <string name="add_circle_option">+ Add a Circle</string>
 
+    <!-- Circles tab -->
+    <string name="circles_title">Your Circles</string>
+    <string name="circles_subtitle">Your support groups.</string>
+    <string name="circles_empty">No circles yet.\nTap + to create your first group.</string>
+    <string name="circles_deleted">"%1$s" removed.</string>
+
     <!-- Circle management -->
     <string name="add_circle_title">Add a Circle</string>
     <string name="circle_name_hint">Circle name</string>

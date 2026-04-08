@@ -86,6 +86,12 @@ public class CheckInFragment extends Fragment {
         submitButton.setOnClickListener(v -> saveCheckIn(noteInput, shareSwitch));
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        TimeGradient.apply(getView());
+    }
+
     private void applyGradient(View container, int colorStart, int colorEnd) {
         GradientDrawable gradient = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
