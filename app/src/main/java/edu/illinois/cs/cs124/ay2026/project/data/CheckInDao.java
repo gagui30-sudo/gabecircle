@@ -25,4 +25,7 @@ public interface CheckInDao {
     /** Return the most recent {@code limit} check-ins, newest first. Used to personalize AI prompts. */
     @Query("SELECT * FROM check_ins ORDER BY timestamp DESC LIMIT :limit")
     List<CheckIn> getRecent(int limit);
+
+    @Query("DELETE FROM check_ins")
+    void deleteAll();
 }

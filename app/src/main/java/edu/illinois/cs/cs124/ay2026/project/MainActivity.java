@@ -17,7 +17,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int[] NAV_IDS = {
         R.id.nav_home,
         R.id.nav_check_in,
-        R.id.nav_journal,
+        R.id.nav_todo,
         R.id.nav_circles,
         R.id.nav_resources
     };

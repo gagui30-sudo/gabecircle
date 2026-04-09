@@ -19,8 +19,8 @@ import java.util.concurrent.Executors;
  * </ul>
  */
 @Database(
-        entities = {CheckIn.class, JournalEntry.class, Circle.class},
-        version = 3,
+        entities = {CheckIn.class, JournalEntry.class, Circle.class, Todo.class},
+        version = 4,
         exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -36,6 +36,9 @@ public abstract class AppDatabase extends RoomDatabase {
 
     /** Returns the DAO for circle/group records. */
     public abstract CircleDao circleDao();
+
+    /** Returns the DAO for to-do task records. */
+    public abstract TodoDao todoDao();
 
     /**
      * Returns the application-scoped singleton database instance, creating it on first call.

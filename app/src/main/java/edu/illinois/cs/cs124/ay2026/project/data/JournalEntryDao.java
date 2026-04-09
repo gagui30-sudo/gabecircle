@@ -22,4 +22,7 @@ public interface JournalEntryDao {
     /** Return all journal entries ordered from newest to oldest, wrapped in LiveData. */
     @Query("SELECT * FROM journal_entries ORDER BY timestamp DESC")
     LiveData<List<JournalEntry>> getAll();
+
+    @Query("DELETE FROM journal_entries")
+    void deleteAll();
 }

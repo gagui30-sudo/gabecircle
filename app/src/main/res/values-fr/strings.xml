@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Application -->
+    <string name="app_name">Circle</string>
+
+    <!-- Bottom navigation labels -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_check_in">Check-in</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_circles">Cercles</string>
+    <string name="nav_resources">Ressources</string>
+
+    <!-- Resources screen -->
+    <string name="resources_title">Ressources</string>
+    <string name="resources_subtitle">Soutien en santé mentale, outils et lignes d\'écoute.</string>
+
+    <!-- Home quick-action cards -->
+    <string name="home_quick_actions_label">Actions rapides</string>
+    <string name="home_action_checkin_sub">Suivez votre humeur</string>
+    <string name="home_action_journal_sub">Réfléchissez et progressez</string>
+
+    <!-- Home screen -->
+    <string name="home_greeting">Bonjour !</string>
+    <string name="home_greeting_morning">Bonjour !</string>
+    <string name="home_greeting_afternoon">Bon après-midi !</string>
+    <string name="home_greeting_evening">Bonsoir !</string>
+    <string name="home_tagline">Bienvenue dans votre Cercle.</string>
+    <string name="home_today_checkin_title">Check-in d\'aujourd\'hui</string>
+    <string name="home_no_checkin_yet">Vous n\'avez pas encore fait votre check-in aujourd\'hui. Rendez-vous dans l\'onglet Check-in quand vous êtes prêt.</string>
+    <string name="home_last_mood_score">Votre dernière humeur : %1$d / 10</string>
+    <string name="home_shortcuts_label">Raccourcis</string>
+    <string name="home_shortcut_resources">Ressources</string>
+
+    <!-- Home circle dropdown -->
+    <string name="home_circle_label">Votre Cercle</string>
+    <string name="home_no_circles">Aucun cercle pour l\'instant</string>
+    <string name="add_circle_option">+ Ajouter un Cercle</string>
+
+    <!-- Circles tab -->
+    <string name="circles_title">Vos Cercles</string>
+    <string name="circles_subtitle">Vos groupes de soutien.</string>
+    <string name="circles_empty">Aucun cercle pour l\'instant.\nAppuyez sur + pour créer votre premier groupe.</string>
+    <string name="circles_deleted">« %1$s » supprimé.</string>
+
+    <!-- Circle management -->
+    <string name="add_circle_title">Ajouter un Cercle</string>
+    <string name="circle_name_hint">Nom du cercle</string>
+    <string name="delete_circle_title">Supprimer « %1$s » ?</string>
+    <string name="delete_circle_message">Ce cercle sera retiré de votre liste.</string>
+    <string name="action_delete">Supprimer</string>
+
+    <!-- Center bubble prompt -->
+    <string name="home_bubble_main">Comment vous sentez-vous aujourd\'hui ?</string>
+
+    <!-- Check-in screen -->
+    <string name="check_in_ritual_label">VOTRE CHECK-IN QUOTIDIEN</string>
+    <string name="check_in_motivation">Votre Cercle saura que vous étiez là.</string>
+    <string name="check_in_title">Comment vous sentez-vous ?</string>
+    <string name="check_in_subtitle">Votre réponse est privée sauf si vous choisissez de la partager.</string>
+    <string name="check_in_mood_label">Humeur</string>
+    <string name="check_in_mood_value">%1$d / 10</string>
+    <string name="check_in_scale_low">1 — Difficile</string>
+    <string name="check_in_scale_high">10 — Épanoui</string>
+    <string name="check_in_note_hint">Écrivez librement — qu\'avez-vous en tête aujourd\'hui ?</string>
+    <string name="check_in_note_required">Veuillez ajouter une courte note avant d\'envoyer.</string>
+    <string name="check_in_share_label">Partager avec mon Cercle</string>
+    <string name="check_in_submit">Envoyer le check-in</string>
+    <string name="check_in_saved">Check-in enregistré !</string>
+
+    <!-- Journal screen -->
+    <string name="journal_screen_subtitle">Votre espace privé pour réfléchir.</string>
+    <string name="journal_new_entry_title">Nouvelle entrée du journal</string>
+    <string name="journal_entry_hint">Qu\'avez-vous en tête ?</string>
+    <string name="journal_mood_tag_hint">Étiquette d\'humeur (ex. Reconnaissant, Anxieux)</string>
+    <string name="journal_fab_description">Écrire une nouvelle entrée</string>
+    <string name="journal_default_mood_tag">Réflexif</string>
+    <string name="journal_prompt_label">QUESTION DU JOUR</string>
+    <string name="journal_respond_button">Répondre à cette question</string>
+    <string name="journal_empty_state">Aucune entrée pour l\'instant.\nAppuyez sur + pour écrire votre première entrée.</string>
+    <string name="journal_saved">Entrée enregistrée.</string>
+    <string name="journal_deleted">Entrée supprimée.</string>
+    <string name="journal_sentiment_positive">Les choses semblent bien se passer — continuez à réfléchir !</string>
+    <string name="journal_sentiment_concern_title">Nous avons remarqué quelque chose</string>
+    <string name="journal_sentiment_concern_message">Il semble que vous traversez une période difficile. Vous n\'êtes pas seul(e) — parler à quelqu\'un en qui vous avez confiance ou à un professionnel de santé mentale peut aider.\n\nSi vous êtes en crise, veuillez contacter le 3114 (numéro national de prévention du suicide).</string>
+
+    <!-- Generic actions -->
+    <string name="action_save">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_next">Suivant</string>
+    <string name="action_back">Retour</string>
+    <string name="action_get_started">Commencer</string>
+    <string name="action_undo">Annuler</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_tap_to_change">Appuyez pour changer la photo</string>
+    <string name="profile_identity_label">Votre identité</string>
+    <string name="profile_name_hint">Nom d\'affichage</string>
+    <string name="profile_username_hint">Nom d\'utilisateur</string>
+    <string name="profile_appearance_label">Apparence</string>
+    <string name="profile_appearance_sub">Choisissez l\'arrière-plan de l\'application.</string>
+    <string name="profile_appearance_time">Auto</string>
+    <string name="profile_appearance_light">Clair</string>
+    <string name="profile_appearance_dark">Sombre</string>
+    <string name="profile_language_label">Langue</string>
+
+    <!-- Onboarding — Welcome -->
+    <string name="onboarding_welcome_title">Bienvenue sur Circle</string>
+    <string name="onboarding_welcome_subtitle">Un espace doux pour prendre des nouvelles des personnes qui vous sont chères.</string>
+    <string name="onboarding_welcome_body">Circle vous aide, vous et votre groupe de confiance, à rester connectés émotionnellement.</string>
+
+    <!-- Onboarding — Account -->
+    <string name="onboarding_account_title">Créez votre compte</string>
+    <string name="onboarding_account_subtitle">Juste l\'essentiel — nous garderons le reste privé.</string>
+    <string name="onboarding_name_hint">Votre nom</string>
+    <string name="onboarding_email_hint">Adresse e-mail</string>
+    <string name="onboarding_password_hint">Mot de passe</string>
+    <string name="onboarding_name_required">Veuillez entrer votre nom.</string>
+    <string name="onboarding_email_required">Veuillez entrer une adresse e-mail valide.</string>
+    <string name="onboarding_password_required">Le mot de passe doit comporter au moins 8 caractères.</string>
+
+    <!-- Onboarding — Goal -->
+    <string name="onboarding_goal_title">Pourquoi rejoignez-vous ?</string>
+    <string name="onboarding_goal_subtitle">Cela nous aide à personnaliser votre expérience.</string>
+    <string name="onboarding_goal_support">Soutenir un proche</string>
+    <string name="onboarding_goal_connect">Rester connecté avec des amis</string>
+    <string name="onboarding_goal_accountability">Responsabilité personnelle</string>
+
+    <!-- Onboarding — Circle Setup -->
+    <string name="onboarding_circle_title">Configurez votre Cercle</string>
+    <string name="onboarding_circle_subtitle">Créez un nouveau groupe ou rejoignez-en un avec un code d\'invitation.</string>
+    <string name="onboarding_circle_create">Créer un Cercle</string>
+    <string name="onboarding_circle_join">Rejoindre un Cercle</string>
+    <string name="onboarding_circle_name_hint">Nom du cercle (ex. Famille, Amis proches)</string>
+    <string name="onboarding_circle_code_hint">Entrez le code d\'invitation</string>
+    <string name="onboarding_circle_name_required">Veuillez entrer un nom pour votre Cercle.</string>
+    <string name="onboarding_circle_code_required">Veuillez entrer un code d\'invitation.</string>
+
+    <!-- Onboarding — Frequency -->
+    <string name="onboarding_frequency_title">À quelle fréquence voulez-vous faire des check-ins ?</string>
+    <string name="onboarding_frequency_subtitle">Vous pouvez modifier cela dans les Paramètres.</string>
+    <string name="onboarding_frequency_daily">Quotidien</string>
+    <string name="onboarding_frequency_daily_desc">Un check-in rapide chaque jour.</string>
+    <string name="onboarding_frequency_weekly">Hebdomadaire</string>
+    <string name="onboarding_frequency_weekly_desc">Une réflexion plus profonde une fois par semaine.</string>
+
+    <!-- Onboarding — Privacy -->
+    <string name="onboarding_privacy_title">Que partagez-vous par défaut ?</string>
+    <string name="onboarding_privacy_subtitle">Vous pouvez toujours changer cela par check-in.</string>
+    <string name="onboarding_privacy_all">Tout partager</string>
+    <string name="onboarding_privacy_all_desc">Votre humeur et vos notes sont visibles par votre Cercle.</string>
+    <string name="onboarding_privacy_mood">Partager l\'humeur uniquement</string>
+    <string name="onboarding_privacy_mood_desc">Seule votre note d\'humeur est partagée — les notes restent privées.</string>
+    <string name="onboarding_privacy_none">Tout garder privé</string>
+    <string name="onboarding_privacy_none_desc">Votre Cercle voit que vous avez fait un check-in, rien de plus.</string>
+
+    <!-- Welcome tab -->
+    <string name="welcome_features_label">CE QUE VOUS TROUVEREZ</string>
+    <string name="welcome_feature_checkin_title">Check-in</string>
+    <string name="welcome_feature_checkin_desc">Suivez votre humeur quotidiennement</string>
+    <string name="welcome_feature_journal_title">Journal</string>
+    <string name="welcome_feature_journal_desc">Réfléchissez et progressez en privé</string>
+    <string name="welcome_feature_circles_title">Cercles</string>
+    <string name="welcome_feature_circles_desc">Restez connecté avec votre groupe</string>
+    <string name="welcome_feature_resources_title">Ressources</string>
+    <string name="welcome_feature_resources_desc">Soutien et outils de santé mentale</string>
+
+</resources>

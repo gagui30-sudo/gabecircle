@@ -34,6 +34,7 @@
 
     <!-- Home circle dropdown -->
     <string name="home_circle_label">Your Circle</string>
+    <string name="home_no_circles">No circles yet</string>
     <string name="add_circle_option">+ Add a Circle</string>
 
     <!-- Circles tab -->
@@ -61,7 +62,7 @@
     <string name="check_in_mood_value">%1$d / 10</string>
     <string name="check_in_scale_low">1 — Struggling</string>
     <string name="check_in_scale_high">10 — Thriving</string>
-    <string name="check_in_note_hint">Write a few words about how you\'re feeling…</string>
+    <string name="check_in_note_hint">Write freely — what\'s on your mind today?</string>
     <string name="check_in_note_required">Please add a short note before submitting.</string>
     <string name="check_in_share_label">Share with my Circle</string>
     <string name="check_in_submit">Submit Check-In</string>
@@ -82,6 +83,19 @@
     <string name="journal_sentiment_positive">Sounds like things are going well — keep reflecting!</string>
     <string name="journal_sentiment_concern_title">We noticed something</string>
     <string name="journal_sentiment_concern_message">It sounds like you might be going through a tough time. You\'re not alone — talking to someone you trust or a mental health professional can help.\n\nIf you\'re in crisis, please reach out to the 988 Suicide &amp; Crisis Lifeline by calling or texting 988.</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_tap_to_change">Tap to change photo</string>
+    <string name="profile_identity_label">Your Identity</string>
+    <string name="profile_name_hint">Display name</string>
+    <string name="profile_username_hint">Username</string>
+    <string name="profile_appearance_label">Appearance</string>
+    <string name="profile_appearance_sub">Choose how the app background looks.</string>
+    <string name="profile_appearance_time">Auto</string>
+    <string name="profile_appearance_light">Light</string>
+    <string name="profile_appearance_dark">Dark</string>
+    <string name="profile_language_label">Language</string>
 
     <!-- Generic actions -->
     <string name="action_save">Save</string>

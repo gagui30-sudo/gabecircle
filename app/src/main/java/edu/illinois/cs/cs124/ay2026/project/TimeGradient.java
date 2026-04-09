@@ -1,5 +1,7 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import java.util.Calendar;
@@ -28,13 +30,24 @@ public final class TimeGradient {
     }
 
     /**
-     * Applies the time-appropriate gradient as the background of {@code view}.
+     * Applies the appropriate gradient as the background of {@code view},
+     * respecting the user's saved appearance preference.
      * Call this from {@code onResume()} so the colour refreshes each time a tab is visited.
      */
     public static void apply(View view) {
-        if (view != null) {
-            view.setBackground(get());
+        if (view == null) return;
+        Context ctx = view.getContext();
+        SharedPreferences prefs = ctx.getSharedPreferences("circle_settings", Context.MODE_PRIVATE);
+        String appearance = prefs.getString("pref_appearance", "time");
+        int[] colors;
+        if ("light".equals(appearance)) {
+            colors = new int[]{0xFFEBF5FF, 0xFFF0EEFF, 0xFFF3EEFF};
+        } else if ("dark".equals(appearance)) {
+            colors = new int[]{0xFF1E1B2E, 0xFF252041, 0xFF1A1A2E};
+        } else {
+            colors = colorsForHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
         }
+        view.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, colors));
     }
 
     private static int[] colorsForHour(int hour) {

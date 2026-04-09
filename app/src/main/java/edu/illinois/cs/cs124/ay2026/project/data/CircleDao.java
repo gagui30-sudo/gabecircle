@@ -22,4 +22,7 @@ public interface CircleDao {
 
     @Query("SELECT COUNT(*) FROM circles")
     int count();
+
+    @Query("DELETE FROM circles")
+    void deleteAll();
 }

@@ -1,43 +1,70 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
+import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import java.util.concurrent.Executors;
 
 /**
- * Mood check-in screen.
+ * Combined mood check-in and journal screen.
  *
- * <p>Lets the user rate their current mood on a 1-10 scale, write a short note, and optionally
- * share the check-in with their Circle group before submitting.
+ * <p>The user picks a mood via emoji chips, writes a journal-style reflection,
+ * and optionally shares it with their Circle. Submitting saves both a CheckIn
+ * record and a JournalEntry so the entry appears in the Journal tab too.
  */
 public class CheckInFragment extends Fragment {
 
-    /** Current mood value selected by the SeekBar (1–10). */
-    private int currentMoodScore = 5;
+    /** Emoji chips in order from lowest to highest mood. */
+    private static final int[] CHIP_IDS = {
+        R.id.chip_mood_1,
+        R.id.chip_mood_2,
+        R.id.chip_mood_3,
+        R.id.chip_mood_4,
+        R.id.chip_mood_5,
+    };
+
+    /** Mood scores (1–10) mapped from each chip position. */
+    private static final int[] CHIP_SCORES = {2, 4, 6, 8, 10};
+
+    /** Mood labels used when saving a JournalEntry. */
+    private static final String[] MOOD_TAGS = {
+        "Struggling", "Low", "Okay", "Good", "Great"
+    };
+
+    private int selectedChipIndex = 2; // default: middle chip (😐, score 6)
+    private String currentAiPrompt = "";
+    private TextView[] chipViews;
 
     @Nullable
     @Override
@@ -52,78 +79,30 @@ public class CheckInFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Mood card gradient (sky blue).
-        applyGradient(view.findViewById(R.id.mood_card_container), 0xFFBAE6FD, 0xFF38BDF8);
+        // Header — date + AI prompt.
+        ((TextView) view.findViewById(R.id.text_checkin_date))
+                .setText(new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault())
+                        .format(new Date()));
 
-        // Ritual header — today's date, then an AI-personalized prompt below it.
-        TextView dateText = view.findViewById(R.id.text_checkin_date);
-        dateText.setText(new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(new Date()));
+        TextView aiPromptView = view.findViewById(R.id.text_ai_prompt);
+        loadAiPrompt(aiPromptView);
 
-        TextView aiPromptText = view.findViewById(R.id.text_ai_prompt);
-        loadAiPrompt(aiPromptText);
+        // Emoji mood chips.
+        chipViews = new TextView[CHIP_IDS.length];
+        for (int i = 0; i < CHIP_IDS.length; i++) {
+            chipViews[i] = view.findViewById(CHIP_IDS[i]);
+            final int index = i;
+            chipViews[i].setOnClickListener(v -> selectChip(index));
+        }
+        selectChip(selectedChipIndex); // apply default highlight
 
-        SeekBar moodSeekBar = view.findViewById(R.id.seekbar_mood);
-        TextView moodValueLabel = view.findViewById(R.id.text_mood_value);
         TextInputEditText noteInput = view.findViewById(R.id.input_note);
         Switch shareSwitch = view.findViewById(R.id.switch_share);
         MaterialButton submitButton = view.findViewById(R.id.button_submit_checkin);
 
-        // SeekBar range is 0–9; display and store as 1–10.
-        moodSeekBar.setMax(9);
-        moodSeekBar.setProgress(4); // default to 5
-        moodValueLabel.setText(getString(R.string.check_in_mood_value, currentMoodScore));
-
-        moodSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                currentMoodScore = progress + 1;
-                moodValueLabel.setText(getString(R.string.check_in_mood_value, currentMoodScore));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
-        });
-
-        submitButton.setOnClickListener(v -> saveCheckIn(noteInput, shareSwitch));
+        submitButton.setOnClickListener(v -> saveEntry(noteInput, shareSwitch, aiPromptView));
 
         setupHistory(view);
-    }
-
-    private void setupHistory(View view) {
-        LinearLayout historySection = view.findViewById(R.id.section_history);
-        RecyclerView recycler = view.findViewById(R.id.recycler_history);
-        TextView toggleText = view.findViewById(R.id.text_history_toggle);
-
-        CheckInHistoryAdapter adapter = new CheckInHistoryAdapter();
-        recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        recycler.setAdapter(adapter);
-
-        // Show the section and update the list whenever check-ins change.
-        AppDatabase.getInstance(requireContext())
-                .checkInDao()
-                .getAllDescending()
-                .observe(getViewLifecycleOwner(), checkIns -> {
-                    if (checkIns != null && !checkIns.isEmpty()) {
-                        adapter.setItems(checkIns);
-                        historySection.setVisibility(View.VISIBLE);
-                    } else {
-                        historySection.setVisibility(View.GONE);
-                    }
-                });
-
-        // Toggle show/hide the recycler on tap.
-        toggleText.setOnClickListener(v -> {
-            if (recycler.getVisibility() == View.VISIBLE) {
-                recycler.setVisibility(View.GONE);
-                toggleText.setText("Show");
-            } else {
-                recycler.setVisibility(View.VISIBLE);
-                toggleText.setText("Hide");
-            }
-        });
     }
 
     @Override
@@ -132,14 +111,33 @@ public class CheckInFragment extends Fragment {
         TimeGradient.apply(getView());
     }
 
-    /**
-     * Fetches recent mood scores from Room, then asks Claude to generate a personalized prompt.
-     * Runs entirely on a background thread; posts the result back to the UI thread when done.
-     */
+    // ──────────────────────── Mood chips ────────────────────────
+
+    /** Highlights the selected chip and resets the others. */
+    private void selectChip(int index) {
+        selectedChipIndex = index;
+        float density = requireContext().getResources().getDisplayMetrics().density;
+        float radius = 22 * density;
+
+        for (int i = 0; i < chipViews.length; i++) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.OVAL);
+            if (i == selectedChipIndex) {
+                bg.setColor(0xFFEDE9FE); // soft lavender highlight
+            } else {
+                bg.setColor(0x00000000); // transparent
+            }
+            bg.setCornerRadius(radius);
+            chipViews[i].setBackground(bg);
+        }
+    }
+
+    // ──────────────────────── AI prompt ────────────────────────
+
     private void loadAiPrompt(TextView promptView) {
         String apiKey = BuildConfig.CLAUDE_API_KEY;
         if (apiKey.isEmpty()) {
-            promptView.setText("Add your Claude API key to local.properties to enable AI prompts.");
+            promptView.setText("How are you feeling today?");
             return;
         }
 
@@ -147,7 +145,6 @@ public class CheckInFragment extends Fragment {
         ClaudeApiClient claude = new ClaudeApiClient(apiKey);
 
         Executors.newSingleThreadExecutor().execute(() -> {
-            // Fetch the last 5 check-ins to inform the prompt.
             List<CheckIn> recent = db.checkInDao().getRecent(5);
             List<Integer> scores = new ArrayList<>();
             for (CheckIn c : recent) {
@@ -156,6 +153,7 @@ public class CheckInFragment extends Fragment {
 
             try {
                 String prompt = claude.generateCheckInPrompt(scores);
+                currentAiPrompt = prompt;
                 if (isAdded()) {
                     requireActivity().runOnUiThread(() -> promptView.setText(prompt));
                 }
@@ -169,49 +167,277 @@ public class CheckInFragment extends Fragment {
         });
     }
 
-    private void applyGradient(View container, int colorStart, int colorEnd) {
-        GradientDrawable gradient = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{colorStart, colorEnd}
-        );
-        float radius = requireContext().getResources().getDisplayMetrics().density * 24;
-        gradient.setCornerRadius(radius);
-        container.setBackground(gradient);
-    }
+    // ──────────────────────── Save ────────────────────────
 
-    /** Validates input then persists the check-in to Room on a background thread. */
-    private void saveCheckIn(TextInputEditText noteInput, Switch shareSwitch) {
-        CharSequence rawNote = noteInput.getText();
-        String note = rawNote != null ? rawNote.toString().trim() : "";
+    private void saveEntry(TextInputEditText noteInput, Switch shareSwitch,
+            TextView aiPromptView) {
+        CharSequence raw = noteInput.getText();
+        String note = raw != null ? raw.toString().trim() : "";
 
         if (note.isEmpty()) {
             noteInput.setError(getString(R.string.check_in_note_required));
             return;
         }
 
+        int moodScore = CHIP_SCORES[selectedChipIndex];
+        String moodTag = MOOD_TAGS[selectedChipIndex];
         boolean isShared = shareSwitch.isChecked();
         long timestamp = System.currentTimeMillis();
-
-        CheckIn checkIn = new CheckIn();
-        checkIn.setMoodScore(currentMoodScore);
-        checkIn.setNote(note);
-        checkIn.setTimestamp(timestamp);
-        checkIn.setShared(isShared);
+        String prompt = currentAiPrompt.isEmpty()
+                ? aiPromptView.getText().toString() : currentAiPrompt;
 
         AppDatabase db = AppDatabase.getInstance(requireContext());
         Executors.newSingleThreadExecutor().execute(() -> {
+            CheckIn checkIn = new CheckIn();
+            checkIn.setMoodScore(moodScore);
+            checkIn.setNote(note);
+            checkIn.setTimestamp(timestamp);
+            checkIn.setShared(isShared);
             db.checkInDao().insert(checkIn);
+
+            JournalEntry entry = new JournalEntry();
+            entry.setContent(note);
+            entry.setMoodTag(moodTag);
+            entry.setTimestamp(timestamp);
+            entry.setPrompt(prompt);
+            db.journalEntryDao().insert(entry);
+
             if (isAdded()) {
-                requireActivity().runOnUiThread(() ->
-                        Toast.makeText(
-                                requireContext(),
-                                R.string.check_in_saved,
-                                Toast.LENGTH_SHORT).show());
+                requireActivity().runOnUiThread(() -> {
+                    noteInput.setText("");
+                    shareSwitch.setChecked(false);
+                    selectChip(2);
+                    showSaveFeedback(note);
+                });
+            }
+        });
+    }
+
+    // ──────────────────────── Sentiment feedback ────────────────────────
+
+    private void showSaveFeedback(String content) {
+        View view = getView();
+        if (view == null) return;
+
+        SentimentAnalyzer analyzer = new SentimentAnalyzer(
+                getResources().getStringArray(R.array.concerning_words),
+                getResources().getStringArray(R.array.positive_words));
+
+        switch (analyzer.analyze(content)) {
+            case CONCERNING:
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.journal_sentiment_concern_title)
+                        .setMessage(R.string.journal_sentiment_concern_message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                break;
+            case POSITIVE:
+                showCelebration(randomEncouragement());
+                break;
+            default:
+                Snackbar.make(view, R.string.check_in_saved, Snackbar.LENGTH_SHORT).show();
+        }
+    }
+
+    private static final int[] BALLOON_COLORS = {
+        0xFFEF9A9A, 0xFFA5D6A7, 0xFF90CAF9,
+        0xFFFFE082, 0xFFCE93D8, 0xFFFFAB91,
+    };
+
+    private void showCelebration(String message) {
+        int screenH = requireContext().getResources().getDisplayMetrics().heightPixels;
+        int screenW = requireContext().getResources().getDisplayMetrics().widthPixels;
+        float density = requireContext().getResources().getDisplayMetrics().density;
+        Random rng = new Random();
+
+        FrameLayout overlay = new FrameLayout(requireContext());
+        overlay.setBackgroundColor(0xCC101025);
+
+        for (int i = 0; i < 6; i++) {
+            LinearLayout balloon = new LinearLayout(requireContext());
+            balloon.setOrientation(LinearLayout.VERTICAL);
+            balloon.setGravity(Gravity.CENTER_HORIZONTAL);
+
+            View body = new View(requireContext());
+            int sizePx = (int) ((44 + rng.nextInt(20)) * density);
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(BALLOON_COLORS[i % BALLOON_COLORS.length]);
+            body.setBackground(circle);
+            balloon.addView(body, new LinearLayout.LayoutParams(sizePx, sizePx));
+
+            View string = new View(requireContext());
+            string.setBackgroundColor(0xAABBBBBB);
+            int stringH = (int) ((44 + rng.nextInt(28)) * density);
+            balloon.addView(string, new LinearLayout.LayoutParams((int) (2 * density), stringH));
+
+            int xPos = (int) (rng.nextFloat() * Math.max(1, screenW - (int) (80 * density)));
+            balloon.setTranslationX(xPos);
+            balloon.setTranslationY(screenH + sizePx + (int) (80 * density));
+            overlay.addView(balloon, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT));
+
+            balloon.animate()
+                    .translationYBy(-(screenH + (int) (200 * density)))
+                    .setDuration(2000L + rng.nextInt(1000))
+                    .setStartDelay(i * 200L)
+                    .setInterpolator(new android.view.animation.LinearInterpolator())
+                    .start();
+        }
+
+        TextView msgView = new TextView(requireContext());
+        msgView.setText(message);
+        msgView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        msgView.setTextColor(Color.WHITE);
+        msgView.setTypeface(null, Typeface.BOLD);
+        msgView.setGravity(Gravity.CENTER);
+        msgView.setShadowLayer(10f, 0f, 3f, 0xFF000000);
+        int pad = (int) (32 * density);
+        msgView.setPadding(pad, pad, pad, pad);
+        overlay.addView(msgView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER));
+
+        overlay.setOnClickListener(v -> dismissOverlay(overlay));
+        overlay.postDelayed(() -> dismissOverlay(overlay), 3500L);
+
+        FrameLayout contentFrame = requireActivity().findViewById(android.R.id.content);
+        contentFrame.addView(overlay, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private void dismissOverlay(View overlay) {
+        if (overlay.getParent() == null) return;
+        overlay.animate().alpha(0f).setDuration(400).withEndAction(() -> {
+            ViewGroup parent = (ViewGroup) overlay.getParent();
+            if (parent != null) parent.removeView(overlay);
+        }).start();
+    }
+
+    private String randomEncouragement() {
+        String[] messages = getResources().getStringArray(R.array.encouragement_messages);
+        return messages[new Random().nextInt(messages.length)];
+    }
+
+    // ──────────────────────── History ────────────────────────
+
+    private void setupHistory(View view) {
+        LinearLayout historySection = view.findViewById(R.id.section_history);
+        RecyclerView recycler = view.findViewById(R.id.recycler_history);
+        TextView toggleText = view.findViewById(R.id.text_history_toggle);
+        View chartCard = view.findViewById(R.id.card_mood_chart);
+        MoodChartView chartView = view.findViewById(R.id.mood_chart);
+
+        JournalAdapter journalAdapter = new JournalAdapter();
+        recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        recycler.setAdapter(journalAdapter);
+        attachSwipeToDeleteHistory(recycler, journalAdapter, view);
+
+        // Chart data comes from check-ins (mood scores), entries from journal.
+        AppDatabase db = AppDatabase.getInstance(requireContext());
+
+        db.checkInDao().getAll().observe(getViewLifecycleOwner(), checkIns -> {
+            if (checkIns != null && checkIns.size() >= 2) {
+                chartView.setData(checkIns);
+                chartCard.setVisibility(View.VISIBLE);
+            } else {
+                chartCard.setVisibility(View.GONE);
             }
         });
 
-        // Reset the form.
-        noteInput.setText("");
-        shareSwitch.setChecked(false);
+        db.journalEntryDao()
+                .getAll()
+                .observe(getViewLifecycleOwner(), entries -> {
+                    if (entries != null && !entries.isEmpty()) {
+                        journalAdapter.setEntries(entries);
+                        historySection.setVisibility(View.VISIBLE);
+                    } else {
+                        historySection.setVisibility(View.GONE);
+                    }
+                });
+
+        toggleText.setOnClickListener(v -> {
+            if (recycler.getVisibility() == View.VISIBLE) {
+                recycler.setVisibility(View.GONE);
+                toggleText.setText("Show");
+            } else {
+                recycler.setVisibility(View.VISIBLE);
+                toggleText.setText("Hide");
+            }
+        });
+    }
+
+    private void attachSwipeToDeleteHistory(RecyclerView recycler,
+            JournalAdapter journalAdapter, View root) {
+        float density = requireContext().getResources().getDisplayMetrics().density;
+
+        ItemTouchHelper.SimpleCallback cb = new ItemTouchHelper.SimpleCallback(
+                0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+
+            private final android.graphics.Paint bgPaint = buildBgPaint();
+            private final android.graphics.Paint lblPaint = buildLblPaint(density);
+
+            @Override
+            public boolean onMove(@NonNull RecyclerView rv,
+                                  @NonNull RecyclerView.ViewHolder vh,
+                                  @NonNull RecyclerView.ViewHolder t) { return false; }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder vh, int dir) {
+                int pos = vh.getAdapterPosition();
+                if (pos == RecyclerView.NO_ID) return;
+                JournalEntry entry = journalAdapter.getEntryAt(pos);
+                Executors.newSingleThreadExecutor().execute(() ->
+                        AppDatabase.getInstance(requireContext())
+                                .journalEntryDao().delete(entry));
+                Snackbar.make(root, R.string.journal_deleted, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.action_undo, v ->
+                                Executors.newSingleThreadExecutor().execute(() ->
+                                        AppDatabase.getInstance(requireContext())
+                                                .journalEntryDao().insert(entry)))
+                        .show();
+            }
+
+            @Override
+            public void onChildDraw(@NonNull android.graphics.Canvas c,
+                                    @NonNull RecyclerView rv,
+                                    @NonNull RecyclerView.ViewHolder vh,
+                                    float dX, float dY, int state, boolean active) {
+                View item = vh.itemView;
+                android.graphics.RectF bg = dX > 0
+                        ? new android.graphics.RectF(item.getLeft(), item.getTop(),
+                                item.getLeft() + dX, item.getBottom())
+                        : new android.graphics.RectF(item.getRight() + dX, item.getTop(),
+                                item.getRight(), item.getBottom());
+                c.drawRoundRect(bg, 20 * density, 20 * density, bgPaint);
+                float lx = dX > 0 ? item.getLeft() + bg.width() / 2f
+                        : item.getRight() - bg.width() / 2f;
+                float ly = item.getTop() + item.getHeight() / 2f
+                        - (lblPaint.descent() + lblPaint.ascent()) / 2f;
+                c.drawText(getString(R.string.action_delete), lx, ly, lblPaint);
+                super.onChildDraw(c, rv, vh, dX, dY, state, active);
+            }
+
+            private android.graphics.Paint buildBgPaint() {
+                android.graphics.Paint p =
+                        new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                p.setColor(0xFFE53935);
+                return p;
+            }
+
+            private android.graphics.Paint buildLblPaint(float density) {
+                android.graphics.Paint p =
+                        new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                p.setColor(android.graphics.Color.WHITE);
+                p.setTextSize(14 * density);
+                p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                return p;
+            }
+        };
+        new ItemTouchHelper(cb).attachToRecyclerView(recycler);
     }
 }
