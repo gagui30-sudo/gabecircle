@@ -156,6 +156,19 @@
     <string name="onboarding_frequency_weekly">Weekly</string>
     <string name="onboarding_frequency_weekly_desc">A deeper reflection once a week, less pressure.</string>
 
+    <!-- Login screen -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to your Circle account.</string>
+    <string name="login_sign_in">Sign in</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="login_create_account">New to Circle? Create an account</string>
+    <string name="login_reset_sent">Password reset email sent. Check your inbox.</string>
+    <string name="login_error_fields">Please enter your email and password.</string>
+    <string name="onboarding_already_have_account">Already have an account? Sign in</string>
+    <string name="onboarding_creating_account">Creating your account…</string>
+    <string name="onboarding_account_exists">An account with that email already exists.</string>
+    <string name="onboarding_account_error">Something went wrong. Please try again.</string>
+
     <!-- Onboarding — Privacy -->
     <string name="onboarding_privacy_title">What do you share by default?</string>
     <string name="onboarding_privacy_subtitle">You can always change this per check-in.</string>

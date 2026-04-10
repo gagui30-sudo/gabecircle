@@ -3,13 +3,13 @@ package edu.illinois.cs.cs124.ay2026.project;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import com.google.firebase.auth.FirebaseAuth;
 
 /**
  * Splash screen shown every time the app launches.
@@ -95,15 +95,13 @@ public class SplashActivity extends AppCompatActivity {
         hint.start();
     }
 
-    /** Routes to onboarding (first launch) or home (returning user). */
+    /** Routes to onboarding (not signed in) or home (signed in). */
     private void proceed() {
         if (navigated) return;
         navigated = true;
 
-        SharedPreferences prefs = getSharedPreferences("circle_prefs", MODE_PRIVATE);
-        boolean onboardingComplete = prefs.getBoolean("onboarding_complete", false);
-
-        Intent intent = onboardingComplete
+        boolean signedIn = FirebaseAuth.getInstance().getCurrentUser() != null;
+        Intent intent = signedIn
                 ? new Intent(this, MainActivity.class)
                 : new Intent(this, OnboardingActivity.class);
 

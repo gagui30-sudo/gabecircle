@@ -20,6 +20,12 @@ public interface CircleDao {
     @Query("SELECT * FROM circles ORDER BY id ASC")
     LiveData<List<Circle>> getAll();
 
+    @Query("SELECT * FROM circles WHERE id = :id LIMIT 1")
+    Circle getByIdSync(int id);
+
+    @Query("SELECT * FROM circles ORDER BY id ASC")
+    java.util.List<Circle> getAllSync();
+
     @Query("SELECT COUNT(*) FROM circles")
     int count();
 

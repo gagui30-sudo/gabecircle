@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "838731809341",
+    "project_id": "btwecircle",
+    "storage_bucket": "btwecircle.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:838731809341:android:eb8cd4f7062fff8aaea054",
+        "android_client_info": {
+          "package_name": "edu.illinois.cs.cs124.ay2026.project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDv2n_JCX9swYM4LmIOI4BmuPzLPPc1ZY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

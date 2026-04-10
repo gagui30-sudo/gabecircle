@@ -1,20 +1,28 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
-import android.content.SharedPreferences;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import android.content.Context;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-/** Onboarding step 2 — collects name, email, and password. */
+/** Onboarding step 2 — collects name, email, and password, then creates a Firebase account. */
 public class AccountFragment extends Fragment {
+
+    /** Callback for async account creation. */
+    public interface OnAccountCreated {
+        void onSuccess();
+        void onError(String message);
+    }
 
     private TextInputLayout layoutName;
     private TextInputLayout layoutEmail;
@@ -38,14 +46,18 @@ public class AccountFragment extends Fragment {
         editEmail = view.findViewById(R.id.edit_email);
         editPassword = view.findViewById(R.id.edit_password);
 
+        TextView signInLink = view.findViewById(R.id.text_sign_in_link);
+        signInLink.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), LoginActivity.class)));
+
         return view;
     }
 
     /**
-     * Validates all fields and shows inline errors. Returns true only if all fields pass.
-     * Saves valid data to SharedPreferences.
+     * Validates fields locally. Returns true if all inputs look good.
+     * Shows inline errors on failure.
      */
-    public boolean isValid() {
+    private boolean validateFields() {
         boolean valid = true;
 
         String name = editName.getText() != null ? editName.getText().toString().trim() : "";
@@ -73,14 +85,39 @@ public class AccountFragment extends Fragment {
             layoutPassword.setError(null);
         }
 
-        if (valid) {
-            SharedPreferences prefs = requireContext().getSharedPreferences("circle_prefs", Context.MODE_PRIVATE);
-            prefs.edit()
-                .putString("user_name", name)
-                .putString("user_email", email)
-                .apply();
+        return valid;
+    }
+
+    /**
+     * Validates fields and, if valid, creates a Firebase Auth account.
+     * The callback is always invoked on the main thread.
+     */
+    public void createAccount(OnAccountCreated callback) {
+        if (!validateFields()) {
+            callback.onError(null); // inline errors already shown
+            return;
         }
 
-        return valid;
+        String name = editName.getText().toString().trim();
+        String email = editEmail.getText().toString().trim();
+        String password = editPassword.getText().toString();
+
+        FirebaseAuth.getInstance()
+                .createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener(result -> {
+                    // Store the display name on the Firebase user profile.
+                    UserProfileChangeRequest profileUpdate = new UserProfileChangeRequest.Builder()
+                            .setDisplayName(name)
+                            .build();
+                    result.getUser().updateProfile(profileUpdate)
+                            .addOnCompleteListener(task -> callback.onSuccess());
+                })
+                .addOnFailureListener(e -> {
+                    String code = e.getClass().getSimpleName();
+                    String message = code.contains("EmailAlreadyInUse")
+                            ? getString(R.string.onboarding_account_exists)
+                            : getString(R.string.onboarding_account_error);
+                    callback.onError(message);
+                });
     }
 }

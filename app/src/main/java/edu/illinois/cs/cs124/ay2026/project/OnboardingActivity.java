@@ -1,12 +1,12 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
@@ -53,6 +53,36 @@ public class OnboardingActivity extends AppCompatActivity {
             int current = viewPager.getCurrentItem();
             Fragment fragment = getSupportFragmentManager()
                     .findFragmentByTag("f" + current);
+
+            // Account step uses async Firebase — handle separately.
+            if (fragment instanceof AccountFragment) {
+                btnNext.setEnabled(false);
+                btnNext.setText(R.string.onboarding_creating_account);
+                ((AccountFragment) fragment).createAccount(new AccountFragment.OnAccountCreated() {
+                    @Override
+                    public void onSuccess() {
+                        runOnUiThread(() -> {
+                            btnNext.setEnabled(true);
+                            updateUi(current);
+                            viewPager.setCurrentItem(current + 1, true);
+                        });
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        runOnUiThread(() -> {
+                            btnNext.setEnabled(true);
+                            updateUi(current);
+                            if (message != null) {
+                                Toast.makeText(OnboardingActivity.this,
+                                        message, Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+                });
+                return;
+            }
+
             if (!validateStep(fragment)) return;
 
             if (current < OnboardingPagerAdapter.NUM_STEPS - 1) {
@@ -73,7 +103,6 @@ public class OnboardingActivity extends AppCompatActivity {
     /** Calls isValid() on the current fragment if it supports validation. */
     private boolean validateStep(Fragment fragment) {
         if (fragment instanceof WelcomeFragment) return ((WelcomeFragment) fragment).isValid();
-        if (fragment instanceof AccountFragment) return ((AccountFragment) fragment).isValid();
         if (fragment instanceof GoalFragment) return ((GoalFragment) fragment).isValid();
         if (fragment instanceof CircleSetupFragment) return ((CircleSetupFragment) fragment).isValid();
         if (fragment instanceof FrequencyFragment) return ((FrequencyFragment) fragment).isValid();
@@ -114,10 +143,8 @@ public class OnboardingActivity extends AppCompatActivity {
         }
     }
 
-    /** Marks onboarding complete and launches the main app. */
+    /** Launches the main app after onboarding is complete. */
     private void finishOnboarding() {
-        SharedPreferences prefs = getSharedPreferences("circle_prefs", MODE_PRIVATE);
-        prefs.edit().putBoolean("onboarding_complete", true).apply();
         startActivity(new Intent(this, MainActivity.class));
         finish();
     }

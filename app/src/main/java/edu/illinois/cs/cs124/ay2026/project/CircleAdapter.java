@@ -1,5 +1,6 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
+import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -47,7 +48,13 @@ public class CircleAdapter extends RecyclerView.Adapter<CircleAdapter.CircleView
 
         holder.nameText.setText(circle.getName());
         holder.emojiText.setText(emojiFor(circle.getName()));
-        holder.metaText.setText("Your private group");
+        holder.metaText.setText("Code: " + circle.getInviteCode());
+
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), CircleDetailActivity.class);
+            intent.putExtra(CircleDetailActivity.EXTRA_CIRCLE_ID, circle.getId());
+            v.getContext().startActivity(intent);
+        });
 
         // Apply gradient based on position so adjacent cards have different colours.
         int[] colors = GRADIENTS[position % GRADIENTS.length];
