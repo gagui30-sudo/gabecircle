@@ -15,6 +15,9 @@ public class CircleApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+        // Create the notification channel early so it exists before any alarm fires.
+        NotificationHelper.createChannel(this);
+
         SharedPreferences prefs = getSharedPreferences(ProfileActivity.PREFS_NAME, MODE_PRIVATE);
 
         // Restore appearance mode.

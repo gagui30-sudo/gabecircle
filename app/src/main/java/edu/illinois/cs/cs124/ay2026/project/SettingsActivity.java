@@ -1,32 +1,38 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
+import android.app.TimePickerDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 /**
- * App settings — display name, default share preference, notification toggle, data management.
- * Values are persisted in SharedPreferences so they survive process restarts.
+ * App settings — display name, default share preference, notification toggle + time picker,
+ * and data management. Values are persisted in SharedPreferences so they survive process restarts.
  */
 public class SettingsActivity extends AppCompatActivity {
 
-    public static final String PREFS_NAME      = "circle_settings";
-    public static final String KEY_DISPLAY_NAME = "pref_display_name";
+    public static final String PREFS_NAME       = "circle_settings";
+    public static final String KEY_DISPLAY_NAME  = "pref_display_name";
     public static final String KEY_DEFAULT_SHARE = "pref_default_share";
     public static final String KEY_NOTIFICATIONS = "pref_notifications";
+
+    private TextView reminderTimeLabel;
+    private SharedPreferences prefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
         // Back button.
         findViewById(R.id.button_back).setOnClickListener(v -> finish());
@@ -48,20 +54,70 @@ public class SettingsActivity extends AppCompatActivity {
         shareSwitch.setOnCheckedChangeListener((btn, checked) ->
                 prefs.edit().putBoolean(KEY_DEFAULT_SHARE, checked).apply());
 
-        // Notifications toggle (stored; FCM wiring is a future step).
+        // Notifications toggle — actually schedules / cancels the daily alarm.
         Switch notifSwitch = findViewById(R.id.switch_notifications);
         notifSwitch.setChecked(prefs.getBoolean(KEY_NOTIFICATIONS, true));
-        notifSwitch.setOnCheckedChangeListener((btn, checked) ->
-                prefs.edit().putBoolean(KEY_NOTIFICATIONS, checked).apply());
+        notifSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            prefs.edit().putBoolean(KEY_NOTIFICATIONS, checked).apply();
+            if (checked) {
+                NotificationScheduler.scheduleNext(this);
+            } else {
+                NotificationScheduler.cancel(this);
+            }
+            updateReminderTimeRowVisibility(checked);
+        });
+
+        // Reminder time row — tapping opens a time picker.
+        reminderTimeLabel = findViewById(R.id.text_reminder_time_value);
+        refreshReminderTimeLabel();
+        updateReminderTimeRowVisibility(prefs.getBoolean(KEY_NOTIFICATIONS, true));
+
+        findViewById(R.id.row_reminder_time).setOnClickListener(v -> showTimePicker());
 
         // Clear all data.
         findViewById(R.id.button_clear_data).setOnClickListener(v ->
                 new MaterialAlertDialogBuilder(this)
                         .setTitle("Clear all data?")
-                        .setMessage("This will permanently delete all your check-ins, journal entries, circles, and to-dos. This cannot be undone.")
+                        .setMessage("This will permanently delete all your check-ins, journal entries, "
+                                + "circles, and to-dos. This cannot be undone.")
                         .setPositiveButton("Delete everything", (d, which) -> clearAllData())
                         .setNegativeButton("Cancel", null)
                         .show());
+    }
+
+    private void showTimePicker() {
+        int hour   = prefs.getInt(NotificationScheduler.KEY_REMINDER_HOUR,
+                NotificationScheduler.DEFAULT_HOUR);
+        int minute = prefs.getInt(NotificationScheduler.KEY_REMINDER_MINUTE,
+                NotificationScheduler.DEFAULT_MINUTE);
+
+        new TimePickerDialog(this, (view, h, m) -> {
+            NotificationScheduler.scheduleAt(this, h, m);
+            refreshReminderTimeLabel();
+            Toast.makeText(this, "Reminder set for " + formatTime(h, m), Toast.LENGTH_SHORT).show();
+        }, hour, minute, false).show();
+    }
+
+    private void refreshReminderTimeLabel() {
+        int hour   = prefs.getInt(NotificationScheduler.KEY_REMINDER_HOUR,
+                NotificationScheduler.DEFAULT_HOUR);
+        int minute = prefs.getInt(NotificationScheduler.KEY_REMINDER_MINUTE,
+                NotificationScheduler.DEFAULT_MINUTE);
+        reminderTimeLabel.setText(formatTime(hour, minute));
+    }
+
+    private void updateReminderTimeRowVisibility(boolean notificationsEnabled) {
+        int visibility = notificationsEnabled
+                ? android.view.View.VISIBLE : android.view.View.GONE;
+        findViewById(R.id.divider_reminder_time).setVisibility(visibility);
+        findViewById(R.id.row_reminder_time).setVisibility(visibility);
+    }
+
+    private static String formatTime(int hour, int minute) {
+        String amPm = hour < 12 ? "AM" : "PM";
+        int displayHour = hour % 12;
+        if (displayHour == 0) displayHour = 12;
+        return String.format(Locale.getDefault(), "%d:%02d %s", displayHour, minute, amPm);
     }
 
     private void clearAllData() {

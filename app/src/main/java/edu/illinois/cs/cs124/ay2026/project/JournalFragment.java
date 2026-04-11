@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -93,11 +94,15 @@ public class JournalFragment extends Fragment {
                     emptyState.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
                 });
 
-        // Daily prompt card.
-        String todaysPrompt = getTodaysPrompt();
-        ((TextView) view.findViewById(R.id.text_daily_prompt)).setText(todaysPrompt);
-        view.findViewById(R.id.button_respond_to_prompt)
-                .setOnClickListener(v -> showNewEntryDialog(todaysPrompt));
+        // Daily prompt card — load AI prompt, fall back to static on failure.
+        TextView promptView = view.findViewById(R.id.text_daily_prompt);
+        View respondButton = view.findViewById(R.id.button_respond_to_prompt);
+
+        // Show a placeholder while the AI prompt loads.
+        promptView.setText(R.string.journal_prompt_loading);
+        respondButton.setEnabled(false);
+
+        loadAiPrompt(promptView, respondButton);
 
         // FAB opens a free-write entry with no attached prompt.
         view.findViewById(R.id.fab_new_entry)
@@ -105,13 +110,43 @@ public class JournalFragment extends Fragment {
     }
 
     /**
-     * Returns the prompt for today by using the day-of-year as an index into the prompts array.
-     * The same prompt is shown all day and rotates to a new one each midnight.
+     * Requests an AI-generated journal prompt from Claude. On success the prompt card is updated
+     * and the respond button enabled. On failure falls back to the static prompts array.
      */
-    private String getTodaysPrompt() {
-        String[] prompts = getResources().getStringArray(R.array.journal_prompts);
+    private void loadAiPrompt(TextView promptView, View respondButton) {
+        String apiKey = BuildConfig.CLAUDE_API_KEY;
         int dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
-        return prompts[dayOfYear % prompts.length];
+
+        // Fallback prompt from the static array — used if no API key or request fails.
+        String[] staticPrompts = getResources().getStringArray(R.array.journal_prompts);
+        String fallback = staticPrompts[dayOfYear % staticPrompts.length];
+
+        if (apiKey == null || apiKey.isEmpty()) {
+            applyPrompt(promptView, respondButton, fallback);
+            return;
+        }
+
+        ClaudeApiClient claude = new ClaudeApiClient(apiKey);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            String prompt;
+            try {
+                prompt = claude.generateJournalPrompt(dayOfYear);
+            } catch (Exception e) {
+                Log.w("JournalFragment", "AI prompt failed, using fallback", e);
+                prompt = fallback;
+            }
+            String finalPrompt = prompt;
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() ->
+                        applyPrompt(promptView, respondButton, finalPrompt));
+            }
+        });
+    }
+
+    private void applyPrompt(TextView promptView, View respondButton, String prompt) {
+        promptView.setText(prompt);
+        respondButton.setEnabled(true);
+        respondButton.setOnClickListener(v -> showNewEntryDialog(prompt));
     }
 
     /**

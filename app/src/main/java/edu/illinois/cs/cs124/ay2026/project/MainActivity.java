@@ -1,9 +1,15 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
+import android.Manifest;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -16,16 +22,20 @@ public class MainActivity extends AppCompatActivity {
     // Bottom-nav item IDs in the same order as MainPagerAdapter tabs.
     private static final int[] NAV_IDS = {
         R.id.nav_home,
-        R.id.nav_check_in,
+        R.id.nav_journal,
         R.id.nav_todo,
         R.id.nav_circles,
         R.id.nav_resources
     };
 
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 100;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        requestNotificationPermissionIfNeeded();
 
         ViewPager2 viewPager = findViewById(R.id.view_pager);
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
@@ -53,6 +63,43 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         });
+    }
+
+    /**
+     * Asks for POST_NOTIFICATIONS on Android 13+ the first time the user opens the app.
+     * If granted (or already granted), schedules the daily alarm if notifications are enabled.
+     */
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        REQUEST_NOTIFICATION_PERMISSION
+                );
+                return; // Alarm will be scheduled in onRequestPermissionsResult if granted.
+            }
+        }
+        maybeScheduleAlarm();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_NOTIFICATION_PERMISSION) {
+            // Schedule regardless — the user may grant it later via system settings.
+            maybeScheduleAlarm();
+        }
+    }
+
+    /** Schedules the daily alarm if the user has notifications enabled. */
+    private void maybeScheduleAlarm() {
+        SharedPreferences prefs = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
+        if (prefs.getBoolean(SettingsActivity.KEY_NOTIFICATIONS, true)) {
+            NotificationScheduler.scheduleNext(this);
+        }
     }
 
     /** Returns the tab position for a bottom-nav item ID, or -1 if not found. */

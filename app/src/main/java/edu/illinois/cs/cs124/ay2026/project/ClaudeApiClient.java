@@ -35,6 +35,13 @@ public class ClaudeApiClient {
             + "advice. Keep your check-in prompt to 1–2 short sentences. Make it feel personal based "
             + "on the user's recent mood history when provided. Always end with a question.";
 
+    private static final String JOURNAL_SYSTEM_PROMPT =
+            "You are a warm, thoughtful journaling companion inside a mental health support app called Circle. "
+            + "Your role is to offer a single, gentle journal prompt that helps the user slow down and reflect. "
+            + "You are NOT a therapist. Keep the prompt to 1–2 sentences — make it open-ended, emotionally "
+            + "safe, and specific enough to spark real reflection. Do not use lists or bullet points. "
+            + "Do not explain what you are doing. Just write the prompt.";
+
     private final OkHttpClient http = new OkHttpClient();
     private final String apiKey;
 
@@ -63,6 +70,55 @@ public class ClaudeApiClient {
         body.addProperty("model", MODEL);
         body.addProperty("max_tokens", 150);
         body.addProperty("system", SYSTEM_PROMPT);
+
+        JsonArray messages = new JsonArray();
+        JsonObject userMsg = new JsonObject();
+        userMsg.addProperty("role", "user");
+        userMsg.addProperty("content", userMessage);
+        messages.add(userMsg);
+        body.add("messages", messages);
+
+        Request request = new Request.Builder()
+                .url(API_URL)
+                .header("x-api-key", apiKey)
+                .header("anthropic-version", "2023-06-01")
+                .header("content-type", "application/json")
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+
+        try (Response response = http.newCall(request).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new IOException("Claude API error: " + response.code());
+            }
+            String responseBody = response.body().string();
+            JsonObject json = JsonParser.parseString(responseBody).getAsJsonObject();
+            return json.getAsJsonArray("content")
+                    .get(0).getAsJsonObject()
+                    .get("text").getAsString()
+                    .trim();
+        }
+    }
+
+    /**
+     * Generates a daily journal prompt to help the user reflect.
+     *
+     * <p>The prompt rotates with the day-of-week seed so it feels fresh each day
+     * without requiring any personal history. Falls back to a static prompt if the API is
+     * unavailable.
+     *
+     * @param dayOfYear  used as a seed hint so prompts vary day-to-day
+     * @return the AI-generated journal prompt
+     * @throws IOException if the network call fails or the API returns an error
+     */
+    public String generateJournalPrompt(int dayOfYear) throws IOException {
+        String userMessage =
+                "Generate a fresh journal prompt for day " + dayOfYear + " of the year. "
+                + "The topic should feel natural for quiet self-reflection.";
+
+        JsonObject body = new JsonObject();
+        body.addProperty("model", MODEL);
+        body.addProperty("max_tokens", 120);
+        body.addProperty("system", JOURNAL_SYSTEM_PROMPT);
 
         JsonArray messages = new JsonArray();
         JsonObject userMsg = new JsonObject();
