@@ -225,11 +225,7 @@ public class CheckInFragment extends Fragment {
 
         switch (analyzer.analyze(content)) {
             case CONCERNING:
-                new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.journal_sentiment_concern_title)
-                        .setMessage(R.string.journal_sentiment_concern_message)
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show();
+                showCrisisConsentDialog(content);
                 break;
             case POSITIVE:
                 showCelebration(randomEncouragement());
@@ -237,6 +233,16 @@ public class CheckInFragment extends Fragment {
             default:
                 Snackbar.make(view, R.string.check_in_saved, Snackbar.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * Shows the bubbly crisis bottom sheet when a concerning check-in is detected.
+     * The sheet handles AI personalization, Circle consent, and crisis resources inline.
+     */
+    private void showCrisisConsentDialog(String content) {
+        String apiKey = BuildConfig.CLAUDE_API_KEY;
+        CrisisConsentBottomSheet.newInstance(content, apiKey)
+                .show(getParentFragmentManager(), "crisis_consent");
     }
 
     private static final int[] BALLOON_COLORS = {

@@ -70,16 +70,49 @@ public class NotificationScheduler {
         }
     }
 
-    /** Cancels any pending alarm. */
+    /** Cancels any pending check-in reminder alarm. */
     public static void cancel(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         alarmManager.cancel(buildPendingIntent(context));
+    }
+
+    /**
+     * Schedules (or re-schedules) the daily inactivity check for noon each day.
+     * Uses request code 1 so it doesn't conflict with the check-in reminder (request code 0).
+     */
+    public static void scheduleInactivityCheck(Context context) {
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        PendingIntent pi = buildInactivityPendingIntent(context);
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 12);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+
+        if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+        } else {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+        }
     }
 
     private static PendingIntent buildPendingIntent(Context context) {
         Intent intent = new Intent(context, CheckInReminderReceiver.class);
         return PendingIntent.getBroadcast(
                 context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+    }
+
+    private static PendingIntent buildInactivityPendingIntent(Context context) {
+        Intent intent = new Intent(context, InactivityCheckReceiver.class);
+        return PendingIntent.getBroadcast(
+                context, 1, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
     }

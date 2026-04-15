@@ -22,4 +22,11 @@ public interface CircleMemberDao {
 
     @Query("SELECT COUNT(*) FROM circle_members WHERE circle_id = :circleId")
     int countForCircle(int circleId);
+
+    @Query("UPDATE circle_members SET last_check_in_at = :timestamp WHERE id = :memberId")
+    void updateLastCheckIn(int memberId, long timestamp);
+
+    /** Returns every member across all circles — used by the inactivity background check. */
+    @Query("SELECT * FROM circle_members")
+    List<CircleMember> getAllSync();
 }

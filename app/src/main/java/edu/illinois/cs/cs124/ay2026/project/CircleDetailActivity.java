@@ -10,6 +10,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.snackbar.Snackbar;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.Circle;
 import java.util.Collections;
@@ -40,6 +41,24 @@ public class CircleDetailActivity extends AppCompatActivity {
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
 
         memberAdapter = new CircleMemberAdapter();
+        memberAdapter.setOnMemberClickListener(member -> {
+            Intent intent = new Intent(this, ConversationActivity.class);
+            intent.putExtra(ConversationActivity.EXTRA_MEMBER_ID,   member.getId());
+            intent.putExtra(ConversationActivity.EXTRA_MEMBER_NAME, member.getName());
+            intent.putExtra(ConversationActivity.EXTRA_LAST_SEEN,   member.getLastCheckInAt());
+            startActivity(intent);
+        });
+
+        memberAdapter.setOnLogCheckInListener(member -> {
+            long now = System.currentTimeMillis();
+            Executors.newSingleThreadExecutor().execute(() ->
+                    AppDatabase.getInstance(this)
+                            .circleMemberDao()
+                            .updateLastCheckIn(member.getId(), now));
+            Snackbar.make(findViewById(android.R.id.content),
+                    member.getName() + " checked in \uD83D\uDCAB",
+                    Snackbar.LENGTH_SHORT).show();
+        });
         RecyclerView recycler = findViewById(R.id.recycler_members);
         recycler.setLayoutManager(new LinearLayoutManager(this));
         recycler.setAdapter(memberAdapter);

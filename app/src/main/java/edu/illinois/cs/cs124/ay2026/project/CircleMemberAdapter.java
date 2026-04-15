@@ -8,19 +8,44 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.button.MaterialButton;
 import edu.illinois.cs.cs124.ay2026.project.data.CircleMember;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /** Adapter that renders {@link CircleMember} rows in the Circle detail screen. */
 public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapter.MemberViewHolder> {
+
+    /** Members inactive beyond this threshold are flagged as overdue. */
+    static final long INACTIVE_THRESHOLD_MS = TimeUnit.DAYS.toMillis(2);
 
     // Avatar colours cycled per member.
     private static final int[] AVATAR_COLORS = {
         0xFF6EE7B7, 0xFF93C5FD, 0xFFA78BFA, 0xFFFCD34D, 0xFFFCA5A5, 0xFF6EE7B7
     };
 
+    /** Callback fired when the user taps "Log ✓" for a member. */
+    public interface OnLogCheckInListener {
+        void onLogCheckIn(CircleMember member);
+    }
+
+    /** Callback fired when the user taps the member row to open a conversation. */
+    public interface OnMemberClickListener {
+        void onMemberClick(CircleMember member);
+    }
+
     private List<CircleMember> members = new ArrayList<>();
+    private OnLogCheckInListener logListener;
+    private OnMemberClickListener memberClickListener;
+
+    public void setOnLogCheckInListener(OnLogCheckInListener listener) {
+        this.logListener = listener;
+    }
+
+    public void setOnMemberClickListener(OnMemberClickListener listener) {
+        this.memberClickListener = listener;
+    }
 
     public void setMembers(List<CircleMember> newMembers) {
         members = new ArrayList<>(newMembers);
@@ -52,6 +77,36 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
         circle.setShape(GradientDrawable.OVAL);
         circle.setColor(AVATAR_COLORS[position % AVATAR_COLORS.length]);
         holder.avatarContainer.setBackground(circle);
+
+        // Last check-in label — show days ago and flag overdue members.
+        long lastCheckIn = member.getLastCheckInAt();
+        long msAgo = System.currentTimeMillis() - lastCheckIn;
+        long daysAgo = TimeUnit.MILLISECONDS.toDays(msAgo);
+
+        if (daysAgo == 0) {
+            holder.lastCheckInText.setText("Checked in today");
+            holder.lastCheckInText.setTextColor(0xFF4CAF50); // green
+        } else if (daysAgo == 1) {
+            holder.lastCheckInText.setText("Checked in yesterday");
+            holder.lastCheckInText.setTextColor(0xFF9E9E9E); // grey
+        } else if (daysAgo >= 2) {
+            holder.lastCheckInText.setText("Last seen " + daysAgo + " days ago");
+            holder.lastCheckInText.setTextColor(0xFFFF9800); // amber — overdue
+        }
+
+        // "Log ✓" button records a fresh check-in for this member.
+        holder.logCheckInBtn.setOnClickListener(v -> {
+            if (logListener != null) {
+                logListener.onLogCheckIn(member);
+            }
+        });
+
+        // Tapping the row opens a private conversation with this member.
+        holder.itemView.setOnClickListener(v -> {
+            if (memberClickListener != null) {
+                memberClickListener.onMemberClick(member);
+            }
+        });
     }
 
     @Override
@@ -64,13 +119,17 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
         final TextView initialsText;
         final TextView nameText;
         final TextView badgeText;
+        final TextView lastCheckInText;
+        final MaterialButton logCheckInBtn;
 
         MemberViewHolder(@NonNull View itemView) {
             super(itemView);
-            avatarContainer = itemView.findViewById(R.id.avatar_container);
-            initialsText    = itemView.findViewById(R.id.text_avatar_initials);
-            nameText        = itemView.findViewById(R.id.text_member_name);
-            badgeText       = itemView.findViewById(R.id.text_member_badge);
+            avatarContainer  = itemView.findViewById(R.id.avatar_container);
+            initialsText     = itemView.findViewById(R.id.text_avatar_initials);
+            nameText         = itemView.findViewById(R.id.text_member_name);
+            badgeText        = itemView.findViewById(R.id.text_member_badge);
+            lastCheckInText  = itemView.findViewById(R.id.text_last_checkin);
+            logCheckInBtn    = itemView.findViewById(R.id.btn_log_checkin);
         }
     }
 }

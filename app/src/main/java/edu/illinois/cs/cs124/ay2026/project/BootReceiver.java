@@ -22,6 +22,7 @@ public class BootReceiver extends BroadcastReceiver {
                 SettingsActivity.PREFS_NAME, Context.MODE_PRIVATE);
         if (prefs.getBoolean(SettingsActivity.KEY_NOTIFICATIONS, true)) {
             NotificationScheduler.scheduleNext(context);
+            NotificationScheduler.scheduleInactivityCheck(context);
         }
     }
 }

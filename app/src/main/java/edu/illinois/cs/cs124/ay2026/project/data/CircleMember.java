@@ -32,11 +32,19 @@ public class CircleMember {
     @ColumnInfo(name = "joined_at")
     private long joinedAt;
 
+    /**
+     * Unix epoch milliseconds when this member last completed a check-in.
+     * Defaults to joinedAt so new members don't immediately appear overdue.
+     */
+    @ColumnInfo(name = "last_check_in_at")
+    private long lastCheckInAt;
+
     public CircleMember(@NonNull String name, int circleId, boolean isOwner) {
         this.name = name;
         this.circleId = circleId;
         this.isOwner = isOwner;
         this.joinedAt = System.currentTimeMillis();
+        this.lastCheckInAt = this.joinedAt;
     }
 
     public int getId() { return id; }
@@ -54,4 +62,7 @@ public class CircleMember {
 
     public long getJoinedAt() { return joinedAt; }
     public void setJoinedAt(long joinedAt) { this.joinedAt = joinedAt; }
+
+    public long getLastCheckInAt() { return lastCheckInAt; }
+    public void setLastCheckInAt(long lastCheckInAt) { this.lastCheckInAt = lastCheckInAt; }
 }

@@ -57,9 +57,20 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".ConversationActivity"
+            android:exported="false"
+            android:parentActivityName=".CircleDetailActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Fires the daily check-in reminder notification. -->
         <receiver
             android:name=".CheckInReminderReceiver"
+            android:exported="false" />
+
+        <!-- Runs daily at noon to check for inactive Circle members. -->
+        <receiver
+            android:name=".InactivityCheckReceiver"
             android:exported="false" />
 
         <!-- Re-arms the alarm after the device reboots. -->

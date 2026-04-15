@@ -15,8 +15,11 @@ public class CircleApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
-        // Create the notification channel early so it exists before any alarm fires.
+        // Create all notification channels early so they exist before any alarm fires.
         NotificationHelper.createChannel(this);
+
+        // Schedule the daily inactivity check (no-op if already scheduled; safe to call each launch).
+        NotificationScheduler.scheduleInactivityCheck(this);
 
         SharedPreferences prefs = getSharedPreferences(ProfileActivity.PREFS_NAME, MODE_PRIVATE);
 

@@ -166,4 +166,31 @@
     <string name="welcome_feature_resources_title">Ressources</string>
     <string name="welcome_feature_resources_desc">Soutien et outils de santé mentale</string>
 
+    <!-- Journal -->
+    <string name="journal_prompt_loading">Nous cherchons votre invitation d\'aujourd\'hui…</string>
+
+    <!-- Crisis consent flow -->
+    <string name="crisis_consent_title">Vous n\'êtes pas seul(e) 💙</string>
+    <string name="crisis_consent_loading">Nous vous écoutons…</string>
+    <string name="crisis_consent_message">Il semble que vous traversiez quelque chose de difficile en ce moment.\n\nSouhaitez-vous que votre Cercle sache que vous pourriez avoir besoin d\'un peu de soutien supplémentaire ? Ils ne verront pas ce que vous avez écrit — juste un doux rappel que quelqu\'un qu\'ils aiment a besoin d\'amour en ce moment.</string>
+    <string name="crisis_consent_yes">Oui, prévenir mon Cercle</string>
+    <string name="crisis_consent_no">Garder ça privé</string>
+    <string name="crisis_resources_title">Ressources et soutien</string>
+    <string name="crisis_resources_header_notified">Votre Cercle a été notifié 💙 Quelqu\'un qui tient à vous vous contactera bientôt.</string>
+    <string name="crisis_resources_header_private">C\'est d\'accord — vos sentiments vous appartiennent. Vous n\'êtes toujours pas seul(e).</string>
+    <string name="crisis_resources_body">Si vous êtes en crise ou avez besoin de parler à quelqu\'un :\n\n• 988 Ligne de Crise — appelez ou envoyez un SMS au 988\n• Crisis Text Line — envoyez HOME au 741741\n• NAMI Helpline — 1-800-950-6264\n\nParler à une personne de confiance ou à un professionnel de santé mentale peut aussi aider. Vous comptez.</string>
+
+    <!-- Login -->
+    <string name="login_title">Bon retour</string>
+    <string name="login_subtitle">Connectez-vous à votre compte Circle.</string>
+    <string name="login_sign_in">Se connecter</string>
+    <string name="login_forgot_password">Mot de passe oublié ?</string>
+    <string name="login_create_account">Nouveau sur Circle ? Créer un compte</string>
+    <string name="login_reset_sent">E-mail de réinitialisation envoyé. Vérifiez votre boîte de réception.</string>
+    <string name="login_error_fields">Veuillez entrer votre e-mail et votre mot de passe.</string>
+    <string name="onboarding_already_have_account">Vous avez déjà un compte ? Se connecter</string>
+    <string name="onboarding_creating_account">Création de votre compte…</string>
+    <string name="onboarding_account_exists">Un compte avec cet e-mail existe déjà.</string>
+    <string name="onboarding_account_error">Quelque chose s\'est mal passé. Veuillez réessayer.</string>
+
 </resources>

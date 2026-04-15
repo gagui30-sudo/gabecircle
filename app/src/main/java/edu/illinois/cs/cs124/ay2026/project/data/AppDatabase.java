@@ -20,11 +20,14 @@ import java.util.concurrent.Executors;
  *   <li>3 — added prompt column to JournalEntry
  *   <li>4 — added Todo entity
  *   <li>5 — added invite_code to Circle; added CircleMember entity
+ *   <li>6 — added last_check_in_at to CircleMember
+ *   <li>7 — added Message entity for private conversations
  * </ul>
  */
 @Database(
-        entities = {CheckIn.class, JournalEntry.class, Circle.class, Todo.class, CircleMember.class},
-        version = 5,
+        entities = {CheckIn.class, JournalEntry.class, Circle.class, Todo.class,
+                    CircleMember.class, Message.class},
+        version = 7,
         exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -37,6 +40,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract CircleDao circleDao();
     public abstract TodoDao todoDao();
     public abstract CircleMemberDao circleMemberDao();
+    public abstract MessageDao messageDao();
 
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {

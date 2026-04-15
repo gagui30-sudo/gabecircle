@@ -85,6 +85,17 @@
     <string name="journal_sentiment_concern_title">We noticed something</string>
     <string name="journal_sentiment_concern_message">It sounds like you might be going through a tough time. You\'re not alone — talking to someone you trust or a mental health professional can help.\n\nIf you\'re in crisis, please reach out to the 988 Suicide &amp; Crisis Lifeline by calling or texting 988.</string>
 
+    <!-- Crisis consent flow -->
+    <string name="crisis_consent_title">You\'re not alone 💙</string>
+    <string name="crisis_consent_loading">We hear you…</string>
+    <string name="crisis_consent_message">It sounds like you might be going through something difficult right now.\n\nWould you like to let your Circle know you could use a little extra support? They won\'t see what you wrote — just a gentle nudge that someone they care about needs some love right now.</string>
+    <string name="crisis_consent_yes">Yes, let my Circle know</string>
+    <string name="crisis_consent_no">Keep it private</string>
+    <string name="crisis_resources_title">Resources &amp; support</string>
+    <string name="crisis_resources_header_notified">Your Circle has been notified 💙 Someone who cares about you will reach out soon.</string>
+    <string name="crisis_resources_header_private">That\'s okay — your feelings are yours to keep. You\'re still not alone.</string>
+    <string name="crisis_resources_body">If you\'re in crisis or need to talk to someone:\n\n• 988 Suicide &amp; Crisis Lifeline — call or text 988\n• Crisis Text Line — text HOME to 741741\n• NAMI Helpline — 1-800-950-6264\n\nTalking to a trusted person or mental health professional can also help. You matter.</string>
+
     <!-- Profile screen -->
     <string name="profile_title">Profile</string>
     <string name="profile_tap_to_change">Tap to change photo</string>

@@ -166,4 +166,31 @@
     <string name="welcome_feature_resources_title">Recursos</string>
     <string name="welcome_feature_resources_desc">Apoio e ferramentas de saúde mental</string>
 
+    <!-- Journal -->
+    <string name="journal_prompt_loading">Encontrando seu convite de hoje…</string>
+
+    <!-- Crisis consent flow -->
+    <string name="crisis_consent_title">Você não está sozinho/a 💙</string>
+    <string name="crisis_consent_loading">Estamos ouvindo você…</string>
+    <string name="crisis_consent_message">Parece que você está passando por algo difícil agora.\n\nGostaria de informar ao seu Círculo que poderia precisar de um pouco de apoio extra? Eles não verão o que você escreveu — apenas um lembrete gentil de que alguém de quem se importam precisa de um pouco de amor agora.</string>
+    <string name="crisis_consent_yes">Sim, avisar meu Círculo</string>
+    <string name="crisis_consent_no">Manter em privado</string>
+    <string name="crisis_resources_title">Recursos e apoio</string>
+    <string name="crisis_resources_header_notified">Seu Círculo foi notificado 💙 Alguém que se preocupa com você entrará em contato em breve.</string>
+    <string name="crisis_resources_header_private">Tudo bem — seus sentimentos são seus. Você ainda não está sozinho/a.</string>
+    <string name="crisis_resources_body">Se você está em crise ou precisa falar com alguém:\n\n• 988 Linha de Crise — ligue ou envie SMS para 988\n• Crisis Text Line — envie HOME para 741741\n• NAMI Helpline — 1-800-950-6264\n\nFalar com uma pessoa de confiança ou profissional de saúde mental também pode ajudar. Você importa.</string>
+
+    <!-- Login -->
+    <string name="login_title">Bem-vindo/a de volta</string>
+    <string name="login_subtitle">Faça login na sua conta Circle.</string>
+    <string name="login_sign_in">Entrar</string>
+    <string name="login_forgot_password">Esqueceu a senha?</string>
+    <string name="login_create_account">Novo no Circle? Crie uma conta</string>
+    <string name="login_reset_sent">E-mail de redefinição enviado. Verifique sua caixa de entrada.</string>
+    <string name="login_error_fields">Por favor, insira seu e-mail e senha.</string>
+    <string name="onboarding_already_have_account">Já tem uma conta? Entrar</string>
+    <string name="onboarding_creating_account">Criando sua conta…</string>
+    <string name="onboarding_account_exists">Já existe uma conta com esse e-mail.</string>
+    <string name="onboarding_account_error">Algo deu errado. Por favor tente novamente.</string>
+
 </resources>
