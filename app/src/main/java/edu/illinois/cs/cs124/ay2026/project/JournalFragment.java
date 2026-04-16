@@ -27,10 +27,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
+import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
 import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.Executors;
 
@@ -92,6 +94,24 @@ public class JournalFragment extends Fragment {
                     List<JournalEntry> list = entries != null ? entries : Collections.emptyList();
                     adapter.setEntries(list);
                     emptyState.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+                });
+
+        // Mood trend chart — shows once there are at least 2 check-ins.
+        View cardMoodTrend = view.findViewById(R.id.card_mood_trend);
+        MoodChartView moodChart = view.findViewById(R.id.mood_chart_journal);
+        TextView textMoodStats = view.findViewById(R.id.text_mood_stats);
+
+        AppDatabase.getInstance(requireContext())
+                .checkInDao()
+                .getAll()
+                .observe(getViewLifecycleOwner(), checkIns -> {
+                    if (checkIns != null && checkIns.size() >= 2) {
+                        moodChart.setData(checkIns);
+                        textMoodStats.setText(buildMoodStats(checkIns));
+                        cardMoodTrend.setVisibility(View.VISIBLE);
+                    } else {
+                        cardMoodTrend.setVisibility(View.GONE);
+                    }
                 });
 
         // Daily prompt card — load AI prompt, fall back to static on failure.
@@ -458,6 +478,34 @@ public class JournalFragment extends Fragment {
     private void reinsertEntry(JournalEntry entry) {
         Executors.newSingleThreadExecutor().execute(() ->
                 AppDatabase.getInstance(requireContext()).journalEntryDao().insert(entry));
+    }
+
+    /**
+     * Builds a short stats string for the mood trend card header.
+     *
+     * <p>Uses the same 7-entry window as the chart so the numbers match what's drawn.
+     * Example output: "7.2 avg  ↑" or "5.0 avg  →"
+     */
+    private String buildMoodStats(List<CheckIn> all) {
+        int start = Math.max(0, all.size() - 7);
+        List<CheckIn> window = all.subList(start, all.size());
+
+        double sum = 0;
+        for (CheckIn c : window) sum += c.getMoodScore();
+        double avg = sum / window.size();
+
+        // Trend: compare the last entry to the first in the window.
+        String trend = "";
+        if (window.size() >= 2) {
+            float first = window.get(0).getMoodScore();
+            float last  = window.get(window.size() - 1).getMoodScore();
+            float diff  = last - first;
+            if (diff > 1f)      trend = "  ↑";
+            else if (diff < -1f) trend = "  ↓";
+            else                 trend = "  →";
+        }
+
+        return String.format(Locale.getDefault(), "%.1f avg%s", avg, trend);
     }
 
     private void applyGradient(View container, int colorStart, int colorEnd) {

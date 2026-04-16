@@ -3,6 +3,7 @@ package edu.illinois.cs.cs124.ay2026.project;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
 import java.io.IOException;
 import java.util.List;
 import okhttp3.MediaType;
@@ -45,6 +46,13 @@ public class ClaudeApiClient {
             + "separately). End with a genuine reassurance that they are not alone and that the people "
             + "who care about them are there.";
 
+    private static final String FOLLOW_UP_SYSTEM_PROMPT =
+            "You are a warm journaling companion inside a mental health support app called Circle. "
+            + "The user just completed a check-in. Based on exactly what they shared, ask ONE "
+            + "gentle follow-up question that invites a little more reflection. "
+            + "Keep it to one sentence. Make it feel specific and personal, not generic. "
+            + "Do not give advice. Do not explain what you are doing. Just ask the question.";
+
     private static final String JOURNAL_SYSTEM_PROMPT =
             "You are a warm, thoughtful journaling companion inside a mental health support app called Circle. "
             + "Your role is to offer a single, gentle journal prompt that helps the user slow down and reflect. "
@@ -60,20 +68,36 @@ public class ClaudeApiClient {
     }
 
     /**
-     * Generates a personalized check-in prompt based on the user's recent mood scores.
+     * Generates a personalized check-in prompt based on the user's recent check-in history.
      *
-     * @param recentScores list of recent mood scores (1–10), most recent last; may be empty
+     * <p>Each entry's mood score and (optionally) note are included so Claude can reference
+     * specific themes the user has written about, not just raw numbers.
+     *
+     * @param recentCheckIns up to 5 most-recent CheckIn records, newest first; may be empty
      * @return the AI-generated prompt string
      * @throws IOException if the network call fails or the API returns an error
      */
-    public String generateCheckInPrompt(List<Integer> recentScores) throws IOException {
+    public String generateCheckInPrompt(List<CheckIn> recentCheckIns) throws IOException {
         String userMessage;
-        if (recentScores == null || recentScores.isEmpty()) {
+        if (recentCheckIns == null || recentCheckIns.isEmpty()) {
             userMessage = "This is the user's first check-in. Generate a welcoming check-in prompt.";
         } else {
-            userMessage = "The user's recent mood scores (1=lowest, 10=highest) are: "
-                    + recentScores.toString()
-                    + ". Generate a personalized check-in prompt for today.";
+            // Build context with scores + note snippets, oldest-to-newest for natural reading.
+            StringBuilder sb = new StringBuilder(
+                    "Here are the user's recent check-ins (oldest first, 1=lowest mood, 10=highest):\n");
+            for (int i = recentCheckIns.size() - 1; i >= 0; i--) {
+                CheckIn c = recentCheckIns.get(i);
+                sb.append("- Mood: ").append(c.getMoodScore()).append("/10");
+                String note = c.getNote();
+                if (note != null && !note.isEmpty()) {
+                    // Truncate long notes to keep the payload size reasonable.
+                    String snippet = note.length() > 120 ? note.substring(0, 120) + "…" : note;
+                    sb.append(", Note: \"").append(snippet).append("\"");
+                }
+                sb.append("\n");
+            }
+            sb.append("Generate a personalized check-in prompt for today.");
+            userMessage = sb.toString();
         }
 
         JsonObject body = new JsonObject();
@@ -129,6 +153,56 @@ public class ClaudeApiClient {
         body.addProperty("model", MODEL);
         body.addProperty("max_tokens", 120);
         body.addProperty("system", JOURNAL_SYSTEM_PROMPT);
+
+        JsonArray messages = new JsonArray();
+        JsonObject userMsg = new JsonObject();
+        userMsg.addProperty("role", "user");
+        userMsg.addProperty("content", userMessage);
+        messages.add(userMsg);
+        body.add("messages", messages);
+
+        Request request = new Request.Builder()
+                .url(API_URL)
+                .header("x-api-key", apiKey)
+                .header("anthropic-version", "2023-06-01")
+                .header("content-type", "application/json")
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+
+        try (Response response = http.newCall(request).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new IOException("Claude API error: " + response.code());
+            }
+            String responseBody = response.body().string();
+            JsonObject json = JsonParser.parseString(responseBody).getAsJsonObject();
+            return json.getAsJsonArray("content")
+                    .get(0).getAsJsonObject()
+                    .get("text").getAsString()
+                    .trim();
+        }
+    }
+
+    /**
+     * Generates a gentle follow-up question based on what the user wrote in their check-in.
+     *
+     * <p>Shown after a non-crisis check-in is saved, to invite a little more reflection.
+     *
+     * @param moodScore   the mood rating the user selected (1–10)
+     * @param checkInNote the free-text note the user submitted
+     * @return a single follow-up question as a string
+     * @throws IOException if the network call fails or the API returns an error
+     */
+    public String generateFollowUpQuestion(int moodScore, String checkInNote) throws IOException {
+        String snippet = checkInNote.length() > 300
+                ? checkInNote.substring(0, 300) + "…"
+                : checkInNote;
+        String userMessage = "Mood score: " + moodScore + "/10. The user wrote: \""
+                + snippet + "\"";
+
+        JsonObject body = new JsonObject();
+        body.addProperty("model", MODEL);
+        body.addProperty("max_tokens", 80);
+        body.addProperty("system", FOLLOW_UP_SYSTEM_PROMPT);
 
         JsonArray messages = new JsonArray();
         JsonObject userMsg = new JsonObject();

@@ -1,5 +1,7 @@
 package edu.illinois.cs.cs124.ay2026.project;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -29,7 +31,6 @@ import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
 import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -141,19 +142,30 @@ public class CheckInFragment extends Fragment {
             return;
         }
 
+        // Return the cached prompt if it was already generated today.
+        SharedPreferences cache = requireContext()
+                .getSharedPreferences("checkin_prompt_cache", Context.MODE_PRIVATE);
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        if (today.equals(cache.getString("date", ""))) {
+            String cached = cache.getString("prompt", "");
+            if (!cached.isEmpty()) {
+                currentAiPrompt = cached;
+                promptView.setText(cached);
+                return;
+            }
+        }
+
         AppDatabase db = AppDatabase.getInstance(requireContext());
         ClaudeApiClient claude = new ClaudeApiClient(apiKey);
 
         Executors.newSingleThreadExecutor().execute(() -> {
             List<CheckIn> recent = db.checkInDao().getRecent(5);
-            List<Integer> scores = new ArrayList<>();
-            for (CheckIn c : recent) {
-                scores.add(c.getMoodScore());
-            }
 
             try {
-                String prompt = claude.generateCheckInPrompt(scores);
+                String prompt = claude.generateCheckInPrompt(recent);
                 currentAiPrompt = prompt;
+                // Cache so we don't hit the API again until tomorrow.
+                cache.edit().putString("date", today).putString("prompt", prompt).apply();
                 if (isAdded()) {
                     requireActivity().runOnUiThread(() -> promptView.setText(prompt));
                 }
@@ -207,7 +219,7 @@ public class CheckInFragment extends Fragment {
                     noteInput.setText("");
                     shareSwitch.setChecked(false);
                     selectChip(2);
-                    showSaveFeedback(note);
+                    showSaveFeedback(moodScore, note);
                 });
             }
         });
@@ -215,7 +227,7 @@ public class CheckInFragment extends Fragment {
 
     // ──────────────────────── Sentiment feedback ────────────────────────
 
-    private void showSaveFeedback(String content) {
+    private void showSaveFeedback(int moodScore, String content) {
         View view = getView();
         if (view == null) return;
 
@@ -225,14 +237,48 @@ public class CheckInFragment extends Fragment {
 
         switch (analyzer.analyze(content)) {
             case CONCERNING:
+                // Crisis flow — CrisisConsentBottomSheet handles the follow-up.
                 showCrisisConsentDialog(content);
                 break;
             case POSITIVE:
                 showCelebration(randomEncouragement());
+                loadAndShowFollowUp(moodScore, content);
                 break;
             default:
                 Snackbar.make(view, R.string.check_in_saved, Snackbar.LENGTH_SHORT).show();
+                loadAndShowFollowUp(moodScore, content);
         }
+    }
+
+    /**
+     * Fetches a follow-up question from Claude in the background and shows it in a dialog
+     * once it arrives. Silently skips if the API key is not configured.
+     */
+    private void loadAndShowFollowUp(int moodScore, String note) {
+        String apiKey = BuildConfig.CLAUDE_API_KEY;
+        if (apiKey.isEmpty()) return;
+
+        ClaudeApiClient claude = new ClaudeApiClient(apiKey);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                String question = claude.generateFollowUpQuestion(moodScore, note);
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() -> showFollowUpDialog(question));
+                }
+            } catch (IOException e) {
+                Log.e("ClaudeApi", "Failed to generate follow-up question", e);
+                // Follow-up is optional — fail silently.
+            }
+        });
+    }
+
+    private void showFollowUpDialog(String question) {
+        if (!isAdded()) return;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("One more thought 💭")
+                .setMessage(question)
+                .setPositiveButton("Reflect on this", null)
+                .show();
     }
 
     /**
