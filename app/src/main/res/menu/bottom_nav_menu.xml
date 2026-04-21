@@ -2,9 +2,9 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/nav_home"
-        android:icon="@drawable/ic_home"
-        android:title="@string/nav_home" />
+        android:id="@+id/nav_circles"
+        android:icon="@drawable/ic_circles"
+        android:title="@string/nav_circles" />
 
     <item
         android:id="@+id/nav_journal"
@@ -12,14 +12,14 @@
         android:title="@string/nav_journal" />
 
     <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_home" />
+
+    <item
         android:id="@+id/nav_todo"
         android:icon="@drawable/ic_todo"
         android:title="To-Do" />
-
-    <item
-        android:id="@+id/nav_circles"
-        android:icon="@drawable/ic_circles"
-        android:title="@string/nav_circles" />
 
     <item
         android:id="@+id/nav_resources"

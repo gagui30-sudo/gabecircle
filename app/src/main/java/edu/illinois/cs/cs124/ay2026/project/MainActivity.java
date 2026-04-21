@@ -21,10 +21,10 @@ public class MainActivity extends AppCompatActivity {
 
     // Bottom-nav item IDs in the same order as MainPagerAdapter tabs.
     private static final int[] NAV_IDS = {
-        R.id.nav_home,
-        R.id.nav_journal,
-        R.id.nav_todo,
         R.id.nav_circles,
+        R.id.nav_journal,
+        R.id.nav_home,
+        R.id.nav_todo,
         R.id.nav_resources
     };
 
@@ -41,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
 
         viewPager.setAdapter(new MainPagerAdapter(this));
+        viewPager.setCurrentItem(MainPagerAdapter.TAB_HOME, false);
         viewPager.setPageTransformer(new ZoomPageTransformer());
 
         // Swipe → update bottom nav.

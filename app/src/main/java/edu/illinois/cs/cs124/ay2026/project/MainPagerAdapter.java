@@ -7,14 +7,14 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 /**
  * Provides one fragment per tab in the order they appear in the bottom navigation bar:
- * Home → Journal → To-Do → Circles → Resources
+ * Circles → Journal → Home → To-Do → Resources
  */
 public class MainPagerAdapter extends FragmentStateAdapter {
 
-    static final int TAB_HOME      = 0;
+    static final int TAB_CIRCLES   = 0;
     static final int TAB_JOURNAL   = 1;
-    static final int TAB_TODO      = 2;
-    static final int TAB_CIRCLES   = 3;
+    static final int TAB_HOME      = 2;
+    static final int TAB_TODO      = 3;
     static final int TAB_RESOURCES = 4;
     static final int TAB_COUNT     = 5;
 
@@ -26,10 +26,10 @@ public class MainPagerAdapter extends FragmentStateAdapter {
     @Override
     public Fragment createFragment(int position) {
         switch (position) {
-            case TAB_HOME:      return new HomeFragment();
-            case TAB_JOURNAL:   return new JournalFragment();
-            case TAB_TODO:      return new TodoFragment();
             case TAB_CIRCLES:   return new CirclesFragment();
+            case TAB_JOURNAL:   return new JournalFragment();
+            case TAB_HOME:      return new HomeFragment();
+            case TAB_TODO:      return new TodoFragment();
             case TAB_RESOURCES: return new ResourcesFragment();
             default: throw new IllegalArgumentException("Unexpected tab position: " + position);
         }

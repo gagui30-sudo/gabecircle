@@ -41,6 +41,7 @@ List of all members in the group
 Each member shows: last check-in date, shared mood (if they chose to share), and any shared notes
 Gentle visual indicator if someone hasn't checked in in a while
 Ability to send a private supportive message to a member
+Live presence indicator — small green dot next to a member's name when they are currently active in the app (requires Firebase Realtime Database onDisconnect for reliable offline detection)
 
 6. Notifications & Alerts
 
