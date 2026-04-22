@@ -4,11 +4,9 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,11 +19,11 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
-import edu.illinois.cs.cs124.ay2026.project.data.Circle;
+import com.google.firebase.firestore.ListenerRegistration;
+import edu.illinois.cs.cs124.ay2026.project.data.CircleRepository;
+import edu.illinois.cs.cs124.ay2026.project.data.FirestoreCircle;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.Executors;
 
 /**
  * Circles tab — shows the user's named support groups as bubble cards.
@@ -34,6 +32,7 @@ import java.util.concurrent.Executors;
 public class CirclesFragment extends Fragment {
 
     private CircleAdapter adapter;
+    private ListenerRegistration circlesListener;
 
     @Nullable
     @Override
@@ -54,12 +53,10 @@ public class CirclesFragment extends Fragment {
 
         TextView emptyState = view.findViewById(R.id.text_circles_empty);
 
-        // Observe circles from Room and keep the list up to date.
-        AppDatabase.getInstance(requireContext())
-                .circleDao()
-                .getAll()
-                .observe(getViewLifecycleOwner(), circles -> {
-                    List<Circle> list = circles != null ? circles : Collections.emptyList();
+        // Observe circles from Firestore and keep the list up to date.
+        circlesListener = CircleRepository.getInstance()
+                .observeUserCircles(circles -> {
+                    List<FirestoreCircle> list = circles != null ? circles : Collections.emptyList();
                     adapter.setCircles(list);
                     emptyState.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
                 });
@@ -99,10 +96,27 @@ public class CirclesFragment extends Fragment {
     }
 
     private void saveCircle(String name) {
-        Executors.newSingleThreadExecutor().execute(() ->
-                AppDatabase.getInstance(requireContext())
-                        .circleDao()
-                        .insert(new Circle(name)));
+        CircleRepository.getInstance().createCircle(name, new CircleRepository.OnComplete() {
+            @Override
+            public void onSuccess() {}
+
+            @Override
+            public void onError(String message) {
+                View root = getView();
+                if (root != null) {
+                    Snackbar.make(root, "Couldn't create circle. Try again.", Snackbar.LENGTH_SHORT)
+                            .show();
+                }
+            }
+        });
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (circlesListener != null) {
+            circlesListener.remove();
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -128,15 +142,13 @@ public class CirclesFragment extends Fragment {
             public void onSwiped(@NonNull RecyclerView.ViewHolder vh, int direction) {
                 int pos = vh.getAdapterPosition();
                 if (pos == RecyclerView.NO_ID) return;
-                Circle circle = adapter.getCircleAt(pos);
-                deleteCircle(circle);
+                FirestoreCircle circle = adapter.getCircleAt(pos);
+                CircleRepository.getInstance().deleteCircle(circle.getId());
                 View root = getView();
                 if (root == null) return;
                 Snackbar.make(root,
                         getString(R.string.circles_deleted, circle.getName()),
-                        Snackbar.LENGTH_LONG)
-                        .setAction(R.string.action_undo, v -> reinsertCircle(circle))
-                        .show();
+                        Snackbar.LENGTH_LONG).show();
             }
 
             @Override
@@ -182,16 +194,6 @@ public class CirclesFragment extends Fragment {
         };
 
         new ItemTouchHelper(callback).attachToRecyclerView(recycler);
-    }
-
-    private void deleteCircle(Circle circle) {
-        Executors.newSingleThreadExecutor().execute(() ->
-                AppDatabase.getInstance(requireContext()).circleDao().delete(circle));
-    }
-
-    private void reinsertCircle(Circle circle) {
-        Executors.newSingleThreadExecutor().execute(() ->
-                AppDatabase.getInstance(requireContext()).circleDao().insert(new Circle(circle.getName())));
     }
 
     @Override

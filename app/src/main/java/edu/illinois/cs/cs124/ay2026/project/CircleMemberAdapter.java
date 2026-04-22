@@ -9,12 +9,12 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
-import edu.illinois.cs.cs124.ay2026.project.data.CircleMember;
+import edu.illinois.cs.cs124.ay2026.project.data.FirestoreMember;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** Adapter that renders {@link CircleMember} rows in the Circle detail screen. */
+/** Adapter that renders {@link FirestoreMember} rows in the Circle detail screen. */
 public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapter.MemberViewHolder> {
 
     /** Members inactive beyond this threshold are flagged as overdue. */
@@ -27,15 +27,15 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
 
     /** Callback fired when the user taps "Log ✓" for a member. */
     public interface OnLogCheckInListener {
-        void onLogCheckIn(CircleMember member);
+        void onLogCheckIn(FirestoreMember member);
     }
 
     /** Callback fired when the user taps the member row to open a conversation. */
     public interface OnMemberClickListener {
-        void onMemberClick(CircleMember member);
+        void onMemberClick(FirestoreMember member);
     }
 
-    private List<CircleMember> members = new ArrayList<>();
+    private List<FirestoreMember> members = new ArrayList<>();
     private OnLogCheckInListener logListener;
     private OnMemberClickListener memberClickListener;
 
@@ -47,7 +47,7 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
         this.memberClickListener = listener;
     }
 
-    public void setMembers(List<CircleMember> newMembers) {
+    public void setMembers(List<FirestoreMember> newMembers) {
         members = new ArrayList<>(newMembers);
         notifyDataSetChanged();
     }
@@ -62,14 +62,15 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
 
     @Override
     public void onBindViewHolder(@NonNull MemberViewHolder holder, int position) {
-        CircleMember member = members.get(position);
+        FirestoreMember member = members.get(position);
 
-        holder.nameText.setText(member.getName());
+        holder.nameText.setText(member.getDisplayName());
         holder.badgeText.setText(member.isOwner() ? "Owner" : "Member");
 
         // Initials from first letter of name.
-        String initials = member.getName().isEmpty()
-                ? "?" : String.valueOf(member.getName().charAt(0)).toUpperCase();
+        String displayName = member.getDisplayName() != null ? member.getDisplayName() : "?";
+        String initials = displayName.isEmpty()
+                ? "?" : String.valueOf(displayName.charAt(0)).toUpperCase();
         holder.initialsText.setText(initials);
 
         // Circular avatar background.

@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class ConversationActivity extends AppCompatActivity {
 
-    public static final String EXTRA_MEMBER_ID   = "member_id";
+    public static final String EXTRA_MEMBER_ID   = "member_id";   // String (Firebase UID)
     public static final String EXTRA_MEMBER_NAME = "member_name";
     public static final String EXTRA_LAST_SEEN   = "last_seen_ms";
 
@@ -33,7 +33,7 @@ public class ConversationActivity extends AppCompatActivity {
         0xFF6EE7B7, 0xFF93C5FD, 0xFFA78BFA, 0xFFFCD34D, 0xFFFCA5A5
     };
 
-    private int memberId;
+    private String memberId;
     private String memberName;
 
     private MessageAdapter adapter;
@@ -45,11 +45,11 @@ public class ConversationActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_conversation);
 
-        memberId   = getIntent().getIntExtra(EXTRA_MEMBER_ID, -1);
+        memberId   = getIntent().getStringExtra(EXTRA_MEMBER_ID);
         memberName = getIntent().getStringExtra(EXTRA_MEMBER_NAME);
         long lastSeenMs = getIntent().getLongExtra(EXTRA_LAST_SEEN, 0L);
 
-        if (memberId == -1 || memberName == null) {
+        if (memberId == null || memberName == null) {
             finish();
             return;
         }
@@ -69,6 +69,7 @@ public class ConversationActivity extends AppCompatActivity {
                 .messageDao()
                 .getConversation(memberId)
                 .observe(this, this::onMessagesChanged);
+
 
         TextInputEditText input = findViewById(R.id.input_message);
         findViewById(R.id.btn_send).setOnClickListener(v -> {

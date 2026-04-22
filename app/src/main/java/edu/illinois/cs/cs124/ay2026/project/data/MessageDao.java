@@ -15,13 +15,13 @@ public interface MessageDao {
 
     /** Full conversation thread with a member, oldest first. */
     @Query("SELECT * FROM messages WHERE member_id = :memberId ORDER BY timestamp ASC")
-    LiveData<List<Message>> getConversation(int memberId);
+    LiveData<List<Message>> getConversation(String memberId);
 
     /** Most recent message per member — used for conversation list previews. */
     @Query("SELECT * FROM messages WHERE member_id = :memberId ORDER BY timestamp DESC LIMIT 1")
-    Message getLastMessageSync(int memberId);
+    Message getLastMessageSync(String memberId);
 
-    /** IDs of all members the user has exchanged at least one message with. */
+    /** UIDs of all members the user has exchanged at least one message with. */
     @Query("SELECT DISTINCT member_id FROM messages")
-    List<Integer> getMemberIdsWithConversations();
+    List<String> getMemberIdsWithConversations();
 }

@@ -125,7 +125,6 @@ public class SettingsActivity extends AppCompatActivity {
             AppDatabase db = AppDatabase.getInstance(getApplicationContext());
             db.checkInDao().deleteAll();
             db.journalEntryDao().deleteAll();
-            db.circleDao().deleteAll();
             db.todoDao().deleteAll();
             runOnUiThread(() ->
                     Toast.makeText(this, "All data cleared", Toast.LENGTH_SHORT).show());

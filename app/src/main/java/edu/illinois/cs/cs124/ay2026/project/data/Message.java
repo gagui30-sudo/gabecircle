@@ -3,25 +3,18 @@ package edu.illinois.cs.cs124.ay2026.project.data;
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
-import androidx.room.ForeignKey;
 import androidx.room.PrimaryKey;
 
 /** A single chat message in a private conversation with a Circle member. */
-@Entity(
-        tableName = "messages",
-        foreignKeys = @ForeignKey(
-                entity = CircleMember.class,
-                parentColumns = "id",
-                childColumns = "member_id",
-                onDelete = ForeignKey.CASCADE))
+@Entity(tableName = "messages")
 public class Message {
 
     @PrimaryKey(autoGenerate = true)
     private int id;
 
-    /** The Circle member this conversation is with. */
+    /** The Firebase UID of the Circle member this conversation is with. */
     @ColumnInfo(name = "member_id", index = true)
-    private int memberId;
+    private String memberId;
 
     /**
      * Denormalized member name so messages remain readable even if the
@@ -43,7 +36,7 @@ public class Message {
     private boolean isSentByMe;
 
     public Message(@NonNull String memberName, @NonNull String content,
-                   int memberId, long timestamp, boolean isSentByMe) {
+                   String memberId, long timestamp, boolean isSentByMe) {
         this.memberName  = memberName;
         this.content     = content;
         this.memberId    = memberId;
@@ -54,8 +47,8 @@ public class Message {
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
-    public int getMemberId() { return memberId; }
-    public void setMemberId(int memberId) { this.memberId = memberId; }
+    public String getMemberId() { return memberId; }
+    public void setMemberId(String memberId) { this.memberId = memberId; }
 
     @NonNull public String getMemberName() { return memberName; }
     public void setMemberName(@NonNull String memberName) { this.memberName = memberName; }

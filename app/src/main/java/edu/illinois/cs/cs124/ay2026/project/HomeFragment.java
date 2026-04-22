@@ -14,9 +14,11 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.firestore.ListenerRegistration;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
-import edu.illinois.cs.cs124.ay2026.project.data.Circle;
+import edu.illinois.cs.cs124.ay2026.project.data.CircleRepository;
+import edu.illinois.cs.cs124.ay2026.project.data.FirestoreCircle;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashSet;
@@ -39,9 +41,10 @@ public class HomeFragment extends Fragment {
         {0xFFFDE68A, 0xFFFCD34D}, // amber
     };
 
-    private int selectedCircleId = -1;
+    private String selectedCircleId = null;
     private boolean selectorExpanded = false;
-    private List<Circle> currentCircles = Collections.emptyList();
+    private List<FirestoreCircle> currentCircles = Collections.emptyList();
+    private ListenerRegistration circlesListener;
 
     @Nullable
     @Override
@@ -86,9 +89,8 @@ public class HomeFragment extends Fragment {
                 selectedCircleText));
 
         AppDatabase db = AppDatabase.getInstance(requireContext());
-        db.circleDao().getAll().observe(getViewLifecycleOwner(), circles -> {
-            if (circles == null) return;
-            currentCircles = circles;
+        circlesListener = CircleRepository.getInstance().observeUserCircles(circles -> {
+            currentCircles = circles != null ? circles : Collections.emptyList();
             refreshSelectorLabel(selectedCircleText);
             rebuildOptions(optionsContainer, selectedCircleText, arrowText);
         });
@@ -138,12 +140,12 @@ public class HomeFragment extends Fragment {
     private void refreshSelectorLabel(TextView label) {
         if (currentCircles.isEmpty()) {
             label.setText(R.string.home_no_circles);
-            selectedCircleId = -1;
+            selectedCircleId = null;
             return;
         }
         boolean found = false;
-        for (Circle c : currentCircles) {
-            if (c.getId() == selectedCircleId) {
+        for (FirestoreCircle c : currentCircles) {
+            if (c.getId().equals(selectedCircleId)) {
                 label.setText(c.getName());
                 found = true;
                 break;
@@ -173,7 +175,7 @@ public class HomeFragment extends Fragment {
         float density = requireContext().getResources().getDisplayMetrics().density;
 
         for (int i = 0; i < currentCircles.size(); i++) {
-            Circle circle = currentCircles.get(i);
+            FirestoreCircle circle = currentCircles.get(i);
             int[] colors = GRADIENTS[i % GRADIENTS.length];
             View card = buildOptionCard(circle.getName(), emojiFor(circle.getName()),
                     colors, density);
@@ -299,6 +301,12 @@ public class HomeFragment extends Fragment {
     }
 
     // ──────────────────────── Helpers ────────────────────────
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (circlesListener != null) circlesListener.remove();
+    }
 
     @Override
     public void onResume() {

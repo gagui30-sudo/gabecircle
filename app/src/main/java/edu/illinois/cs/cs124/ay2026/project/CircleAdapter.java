@@ -8,11 +8,11 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import edu.illinois.cs.cs124.ay2026.project.data.Circle;
+import edu.illinois.cs.cs124.ay2026.project.data.FirestoreCircle;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adapter that binds {@link Circle} objects to bubble-style cards in the Circles tab. */
+/** Adapter that binds {@link FirestoreCircle} objects to bubble-style cards in the Circles tab. */
 public class CircleAdapter extends RecyclerView.Adapter<CircleAdapter.CircleViewHolder> {
 
     // Gradient pairs cycled across cards — matches the app's bubble palette.
@@ -23,14 +23,14 @@ public class CircleAdapter extends RecyclerView.Adapter<CircleAdapter.CircleView
         {0xFFFDE68A, 0xFFFCD34D}, // amber
     };
 
-    private List<Circle> circles = new ArrayList<>();
+    private List<FirestoreCircle> circles = new ArrayList<>();
 
-    public void setCircles(List<Circle> newCircles) {
+    public void setCircles(List<FirestoreCircle> newCircles) {
         circles = new ArrayList<>(newCircles);
         notifyDataSetChanged();
     }
 
-    public Circle getCircleAt(int position) {
+    public FirestoreCircle getCircleAt(int position) {
         return circles.get(position);
     }
 
@@ -44,7 +44,7 @@ public class CircleAdapter extends RecyclerView.Adapter<CircleAdapter.CircleView
 
     @Override
     public void onBindViewHolder(@NonNull CircleViewHolder holder, int position) {
-        Circle circle = circles.get(position);
+        FirestoreCircle circle = circles.get(position);
 
         holder.nameText.setText(circle.getName());
         holder.emojiText.setText(emojiFor(circle.getName()));
