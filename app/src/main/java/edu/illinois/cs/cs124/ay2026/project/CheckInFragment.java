@@ -28,6 +28,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
+import edu.illinois.cs.cs124.ay2026.project.data.CircleRepository;
 import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -206,6 +207,7 @@ public class CheckInFragment extends Fragment {
             checkIn.setTimestamp(timestamp);
             checkIn.setShared(isShared);
             db.checkInDao().insert(checkIn);
+            CircleRepository.getInstance().updateSharedCheckIn(moodScore, note, isShared, timestamp);
 
             JournalEntry entry = new JournalEntry();
             entry.setContent(note);

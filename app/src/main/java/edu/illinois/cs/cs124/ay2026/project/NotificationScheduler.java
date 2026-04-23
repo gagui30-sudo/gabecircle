@@ -6,7 +6,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 import java.util.Calendar;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Schedules and cancels the daily check-in reminder alarm.
@@ -76,29 +80,21 @@ public class NotificationScheduler {
         alarmManager.cancel(buildPendingIntent(context));
     }
 
+    private static final String INACTIVITY_WORK_TAG = "inactivity_check";
+
     /**
-     * Schedules (or re-schedules) the daily inactivity check for noon each day.
-     * Uses request code 1 so it doesn't conflict with the check-in reminder (request code 0).
+     * Schedules a periodic WorkManager task to run the inactivity check once a day.
+     * Safe to call multiple times — KEEP policy means it won't replace an already-scheduled job.
      */
     public static void scheduleInactivityCheck(Context context) {
-        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent pi = buildInactivityPendingIntent(context);
-
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, 12);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-
-        if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
-            cal.add(Calendar.DAY_OF_YEAR, 1);
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
-        }
+        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
+                InactivityCheckWorker.class, 24, TimeUnit.HOURS)
+                .addTag(INACTIVITY_WORK_TAG)
+                .build();
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                INACTIVITY_WORK_TAG,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request);
     }
 
     private static PendingIntent buildPendingIntent(Context context) {
@@ -109,11 +105,4 @@ public class NotificationScheduler {
         );
     }
 
-    private static PendingIntent buildInactivityPendingIntent(Context context) {
-        Intent intent = new Intent(context, InactivityCheckReceiver.class);
-        return PendingIntent.getBroadcast(
-                context, 1, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-    }
 }

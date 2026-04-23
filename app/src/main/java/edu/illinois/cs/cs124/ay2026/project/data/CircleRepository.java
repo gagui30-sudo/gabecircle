@@ -131,6 +131,9 @@ public class CircleRepository {
                         m.setJoinedAt(joined != null ? joined : 0L);
                         Long lastCheck = doc.getLong("lastCheckInAt");
                         m.setLastCheckInAt(lastCheck != null ? lastCheck : m.getJoinedAt());
+                        Long moodScore = doc.getLong("lastMoodScore");
+                        m.setLastMoodScore(moodScore != null ? moodScore.intValue() : -1);
+                        m.setSharedNote(doc.getString("sharedNote"));
                         members.add(m);
                     }
                     listener.onMembersUpdated(members);
@@ -231,6 +234,32 @@ public class CircleRepository {
                             .addOnFailureListener(e -> callback.onError(e.getMessage()));
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    /**
+     * Updates the current user's member document in every circle they belong to.
+     * Always writes lastCheckInAt; writes lastMoodScore and sharedNote only when isShared is true.
+     */
+    public void updateSharedCheckIn(int moodScore, String note, boolean isShared, long timestamp) {
+        String uid = currentUid();
+        if (uid.isEmpty()) return;
+
+        db.collection(CIRCLES)
+                .whereArrayContains("memberUids", uid)
+                .get()
+                .addOnSuccessListener(snapshots -> {
+                    for (QueryDocumentSnapshot circle : snapshots) {
+                        Map<String, Object> updates = new HashMap<>();
+                        updates.put("lastCheckInAt", timestamp);
+                        if (isShared) {
+                            updates.put("lastMoodScore", moodScore);
+                            updates.put("sharedNote", note);
+                        }
+                        db.collection(CIRCLES).document(circle.getId())
+                                .collection(MEMBERS).document(uid)
+                                .update(updates);
+                    }
+                });
     }
 
     // ── Invite code generator ─────────────────────────────────────────────────

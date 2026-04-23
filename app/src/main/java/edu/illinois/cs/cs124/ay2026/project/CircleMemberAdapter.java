@@ -95,6 +95,18 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
             holder.lastCheckInText.setTextColor(0xFFFF9800); // amber — overdue
         }
 
+        // Shared mood + note (only visible when the member chose to share).
+        int moodScore = member.getLastMoodScore();
+        String sharedNote = member.getSharedNote();
+        if (moodScore > 0 && sharedNote != null && !sharedNote.isEmpty()) {
+            String preview = sharedNote.length() > 60
+                    ? sharedNote.substring(0, 60) + "…" : sharedNote;
+            holder.sharedMoodText.setText(moodEmoji(moodScore) + " “" + preview + "”");
+            holder.sharedMoodText.setVisibility(View.VISIBLE);
+        } else {
+            holder.sharedMoodText.setVisibility(View.GONE);
+        }
+
         // "Log ✓" button records a fresh check-in for this member.
         holder.logCheckInBtn.setOnClickListener(v -> {
             if (logListener != null) {
@@ -115,12 +127,21 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
         return members.size();
     }
 
+    private static String moodEmoji(int score) {
+        if (score <= 2) return "😔";
+        if (score <= 4) return "😞";
+        if (score <= 6) return "😐";
+        if (score <= 8) return "🙂";
+        return "😊";
+    }
+
     static class MemberViewHolder extends RecyclerView.ViewHolder {
         final FrameLayout avatarContainer;
         final TextView initialsText;
         final TextView nameText;
         final TextView badgeText;
         final TextView lastCheckInText;
+        final TextView sharedMoodText;
         final MaterialButton logCheckInBtn;
 
         MemberViewHolder(@NonNull View itemView) {
@@ -130,6 +151,7 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
             nameText         = itemView.findViewById(R.id.text_member_name);
             badgeText        = itemView.findViewById(R.id.text_member_badge);
             lastCheckInText  = itemView.findViewById(R.id.text_last_checkin);
+            sharedMoodText   = itemView.findViewById(R.id.text_shared_mood);
             logCheckInBtn    = itemView.findViewById(R.id.btn_log_checkin);
         }
     }

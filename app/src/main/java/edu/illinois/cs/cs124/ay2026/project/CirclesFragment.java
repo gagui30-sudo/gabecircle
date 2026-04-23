@@ -69,11 +69,21 @@ public class CirclesFragment extends Fragment {
     }
 
     // -------------------------------------------------------------------------
-    // Add circle dialog
+    // Add circle dialog — choose create or join
     // -------------------------------------------------------------------------
 
     private void showAddDialog() {
-        // Build an input field using Material TextInputLayout for inline errors.
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Add a Circle")
+                .setItems(new String[]{"Create a new circle", "Join with an invite code"},
+                        (d, which) -> {
+                            if (which == 0) showCreateDialog();
+                            else showJoinDialog();
+                        })
+                .show();
+    }
+
+    private void showCreateDialog() {
         View dialogView = LayoutInflater.from(requireContext())
                 .inflate(R.layout.dialog_add_circle, null);
         TextInputLayout inputLayout = dialogView.findViewById(R.id.layout_circle_name);
@@ -95,6 +105,28 @@ public class CirclesFragment extends Fragment {
                 .show();
     }
 
+    private void showJoinDialog() {
+        View dialogView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_join_circle, null);
+        TextInputLayout inputLayout = dialogView.findViewById(R.id.layout_invite_code);
+        TextInputEditText editCode  = dialogView.findViewById(R.id.edit_invite_code);
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Join a Circle")
+                .setView(dialogView)
+                .setPositiveButton("Join", (d, which) -> {
+                    String code = editCode.getText() != null
+                            ? editCode.getText().toString().trim() : "";
+                    if (code.isEmpty()) {
+                        inputLayout.setError("Enter an invite code");
+                    } else {
+                        joinCircle(code);
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
     private void saveCircle(String name) {
         CircleRepository.getInstance().createCircle(name, new CircleRepository.OnComplete() {
             @Override
@@ -106,6 +138,26 @@ public class CirclesFragment extends Fragment {
                 if (root != null) {
                     Snackbar.make(root, "Couldn't create circle. Try again.", Snackbar.LENGTH_SHORT)
                             .show();
+                }
+            }
+        });
+    }
+
+    private void joinCircle(String code) {
+        CircleRepository.getInstance().joinCircleByCode(code, new CircleRepository.OnComplete() {
+            @Override
+            public void onSuccess() {
+                View root = getView();
+                if (root != null) {
+                    Snackbar.make(root, "Joined circle!", Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                View root = getView();
+                if (root != null) {
+                    Snackbar.make(root, message, Snackbar.LENGTH_SHORT).show();
                 }
             }
         });

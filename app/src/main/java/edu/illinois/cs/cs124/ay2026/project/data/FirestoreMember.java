@@ -8,6 +8,8 @@ public class FirestoreMember {
     private boolean isOwner;
     private long joinedAt;
     private long lastCheckInAt;
+    private int lastMoodScore = -1; // -1 means no shared mood yet
+    private String sharedNote;
 
     public FirestoreMember() {}
 
@@ -33,4 +35,10 @@ public class FirestoreMember {
 
     public long getLastCheckInAt() { return lastCheckInAt; }
     public void setLastCheckInAt(long lastCheckInAt) { this.lastCheckInAt = lastCheckInAt; }
+
+    public int getLastMoodScore() { return lastMoodScore; }
+    public void setLastMoodScore(int lastMoodScore) { this.lastMoodScore = lastMoodScore; }
+
+    public String getSharedNote() { return sharedNote; }
+    public void setSharedNote(String sharedNote) { this.sharedNote = sharedNote; }
 }

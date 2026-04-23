@@ -200,7 +200,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="top"
                         android:inputType="textMultiLine|textCapSentences"
-                        android:lines="9"
+                        android:minLines="4"
                         android:maxLines="20"
                         android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="@color/on_background" />

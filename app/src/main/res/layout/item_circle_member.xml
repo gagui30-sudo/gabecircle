@@ -58,6 +58,17 @@
             android:layout_marginTop="2dp"
             android:textAppearance="?attr/textAppearanceBodySmall" />
 
+        <TextView
+            android:id="@+id/text_shared_mood"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/on_surface_variant"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:visibility="gone" />
+
     </LinearLayout>
 
     <!-- Log check-in button -->

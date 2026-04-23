@@ -41,7 +41,6 @@ public class MainActivity extends AppCompatActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
 
         viewPager.setAdapter(new MainPagerAdapter(this));
-        viewPager.setCurrentItem(MainPagerAdapter.TAB_HOME, false);
         viewPager.setPageTransformer(new ZoomPageTransformer());
 
         // Swipe → update bottom nav.
@@ -64,6 +63,10 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         });
+
+        // Defer initial page to after layout so onPageSelected fires correctly
+        // and the bottom nav highlight lands on Home rather than the default first item.
+        viewPager.post(() -> viewPager.setCurrentItem(MainPagerAdapter.TAB_HOME, false));
     }
 
     /**

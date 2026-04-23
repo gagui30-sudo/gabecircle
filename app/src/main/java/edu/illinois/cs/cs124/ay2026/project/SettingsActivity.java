@@ -19,12 +19,14 @@ import java.util.concurrent.Executors;
  */
 public class SettingsActivity extends AppCompatActivity {
 
-    public static final String PREFS_NAME       = "circle_settings";
-    public static final String KEY_DISPLAY_NAME  = "pref_display_name";
-    public static final String KEY_DEFAULT_SHARE = "pref_default_share";
-    public static final String KEY_NOTIFICATIONS = "pref_notifications";
+    public static final String PREFS_NAME                = "circle_settings";
+    public static final String KEY_DISPLAY_NAME           = "pref_display_name";
+    public static final String KEY_DEFAULT_SHARE          = "pref_default_share";
+    public static final String KEY_NOTIFICATIONS          = "pref_notifications";
+    public static final String KEY_INACTIVITY_THRESHOLD   = "pref_inactivity_threshold";
 
     private TextView reminderTimeLabel;
+    private TextView inactivityThresholdLabel;
     private SharedPreferences prefs;
 
     @Override
@@ -74,6 +76,11 @@ public class SettingsActivity extends AppCompatActivity {
 
         findViewById(R.id.row_reminder_time).setOnClickListener(v -> showTimePicker());
 
+        // Inactivity threshold row — tapping opens a choice dialog.
+        inactivityThresholdLabel = findViewById(R.id.text_inactivity_threshold_value);
+        refreshInactivityThresholdLabel();
+        findViewById(R.id.row_inactivity_threshold).setOnClickListener(v -> showThresholdPicker());
+
         // Clear all data.
         findViewById(R.id.button_clear_data).setOnClickListener(v ->
                 new MaterialAlertDialogBuilder(this)
@@ -96,6 +103,31 @@ public class SettingsActivity extends AppCompatActivity {
             refreshReminderTimeLabel();
             Toast.makeText(this, "Reminder set for " + formatTime(h, m), Toast.LENGTH_SHORT).show();
         }, hour, minute, false).show();
+    }
+
+    private void showThresholdPicker() {
+        String[] options = {"24 hours (1 day)", "48 hours (2 days)", "72 hours (3 days)"};
+        int[] hours = {24, 48, 72};
+        int current = prefs.getInt(KEY_INACTIVITY_THRESHOLD, 48);
+        int selected = 1; // default 48h
+        for (int i = 0; i < hours.length; i++) {
+            if (hours[i] == current) { selected = i; break; }
+        }
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Inactivity alert threshold")
+                .setSingleChoiceItems(options, selected, (d, which) -> {
+                    prefs.edit().putInt(KEY_INACTIVITY_THRESHOLD, hours[which]).apply();
+                    refreshInactivityThresholdLabel();
+                    d.dismiss();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void refreshInactivityThresholdLabel() {
+        int hours = prefs.getInt(KEY_INACTIVITY_THRESHOLD, 48);
+        inactivityThresholdLabel.setText(hours + " hrs");
     }
 
     private void refreshReminderTimeLabel() {
