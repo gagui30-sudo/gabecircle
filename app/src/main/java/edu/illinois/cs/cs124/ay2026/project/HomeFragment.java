@@ -278,17 +278,21 @@ public class HomeFragment extends Fragment {
                     float density = requireContext().getResources().getDisplayMetrics().density;
                     int showCount = Math.min(3, incomplete.size());
 
+                    int colorText = requireContext().getColor(R.color.on_surface);
+                    int colorMuted = requireContext().getColor(R.color.on_surface_variant);
+                    int colorDivider = requireContext().getColor(R.color.surface_variant);
+
                     for (int i = 0; i < showCount; i++) {
                         if (i > 0) {
                             View divider = new View(requireContext());
-                            divider.setBackgroundColor(0x18000000);
+                            divider.setBackgroundColor(colorDivider);
                             container.addView(divider, new LinearLayout.LayoutParams(
                                     LinearLayout.LayoutParams.MATCH_PARENT, (int) density));
                         }
                         TextView row = new TextView(requireContext());
                         row.setText("▸  " + incomplete.get(i).getText());
                         row.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
-                        row.setTextColor(0xFF111827);
+                        row.setTextColor(colorText);
                         int pad = (int) (10 * density);
                         row.setPadding(0, pad, 0, pad);
                         container.addView(row, new LinearLayout.LayoutParams(
@@ -301,7 +305,7 @@ public class HomeFragment extends Fragment {
                         TextView more = new TextView(requireContext());
                         more.setText("+" + extra + " more task" + (extra == 1 ? "" : "s") + "  →");
                         more.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
-                        more.setTextColor(0xFF6B7280);
+                        more.setTextColor(colorMuted);
                         more.setPadding(0, (int) (8 * density), 0, 0);
                         container.addView(more, new LinearLayout.LayoutParams(
                                 LinearLayout.LayoutParams.MATCH_PARENT,

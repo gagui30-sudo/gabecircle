@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 import edu.illinois.cs.cs124.ay2026.project.data.ResourceCategory;
@@ -52,6 +53,21 @@ public class ResourceCategoryAdapter
         float radius = holder.itemView.getResources().getDisplayMetrics().density * 24;
         gradient.setCornerRadius(radius);
         holder.cardContainer.setBackground(gradient);
+
+        // Choose text colors based on gradient brightness so cards stay readable in any mode.
+        int midColor = ColorUtils.blendARGB(category.colorStart, category.colorEnd, 0.5f);
+        boolean isLight = ColorUtils.calculateLuminance(midColor) > 0.35;
+        int textColor = isLight ? 0xFF111827 : 0xFFFFFFFF;
+        int textColorMuted = isLight ? 0x99111827 : 0xBBFFFFFF;
+        holder.textTitle.setTextColor(textColor);
+        holder.textSubtitle.setTextColor(textColorMuted);
+        holder.textCount.setTextColor(textColor);
+
+        float density = holder.itemView.getResources().getDisplayMetrics().density;
+        GradientDrawable chipBg = new GradientDrawable();
+        chipBg.setCornerRadius(50 * density);
+        chipBg.setColor(isLight ? 0x22000000 : 0x33FFFFFF);
+        holder.textCount.setBackground(chipBg);
 
         holder.itemView.setOnClickListener(v -> listener.onCategoryClick(category));
     }

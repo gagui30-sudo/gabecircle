@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Primary — lighter sky blue, readable on dark backgrounds and dark card surfaces -->
+    <color name="primary">#93C5FD</color>
+    <color name="primary_variant">#60A5FA</color>
+    <color name="on_primary">#1E3A8A</color>
+
+    <!-- Secondary — lighter emerald -->
+    <color name="secondary">#6EE7B7</color>
+    <color name="secondary_variant">#34D399</color>
+    <color name="on_secondary">#064E3B</color>
+
+    <!-- Tertiary — lighter violet -->
+    <color name="tertiary">#C4B5FD</color>
+    <color name="on_tertiary">#3B0764</color>
+
+    <!-- Background & surface — dark slate palette -->
+    <color name="background">#0F172A</color>
+    <color name="on_background">#F1F5F9</color>
+    <color name="surface">#1E293B</color>
+    <color name="on_surface">#F1F5F9</color>
+    <color name="surface_variant">#334155</color>
+    <color name="on_surface_variant">#94A3B8</color>
+
+    <!-- Error -->
+    <color name="error">#FCA5A5</color>
+    <color name="on_error">#7F1D1D</color>
+
+</resources>
