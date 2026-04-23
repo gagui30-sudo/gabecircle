@@ -18,13 +18,12 @@ import com.google.firebase.firestore.ListenerRegistration;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
 import edu.illinois.cs.cs124.ay2026.project.data.CircleRepository;
+import edu.illinois.cs.cs124.ay2026.project.data.Todo;
 import edu.illinois.cs.cs124.ay2026.project.data.FirestoreCircle;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 /**
  * Dashboard / home screen.
@@ -109,30 +108,19 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.button_settings).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), ProfileActivity.class)));
 
-        // Stats row + today's status, all driven by the same check-in LiveData.
-        TextView streakView = view.findViewById(R.id.text_streak_value);
-        TextView weekAvgView = view.findViewById(R.id.text_week_avg_value);
-        TextView totalView = view.findViewById(R.id.text_total_value);
+        // Today's check-in status card.
         TextView checkInStatusText = view.findViewById(R.id.text_checkin_status);
-
-        db.checkInDao().getAll().observe(getViewLifecycleOwner(), (List<CheckIn> checkIns) -> {
+        db.checkInDao().getAll().observe(getViewLifecycleOwner(), checkIns -> {
             if (checkIns == null || checkIns.isEmpty()) {
-                streakView.setText("0");
-                weekAvgView.setText("—");
-                totalView.setText("0");
                 checkInStatusText.setText(R.string.home_no_checkin_yet);
                 return;
             }
-
-            streakView.setText(String.valueOf(calculateStreak(checkIns)));
-            float avg = calculateWeekAvg(checkIns);
-            weekAvgView.setText(avg > 0 ? String.format(Locale.getDefault(), "%.1f", avg) : "—");
-            totalView.setText(String.valueOf(checkIns.size()));
-
             CheckIn latest = checkIns.get(checkIns.size() - 1);
             checkInStatusText.setText(
                     getString(R.string.home_last_mood_score, latest.getMoodScore()));
         });
+
+        setupTodoPreview(view);
     }
 
     // ──────────────────────── Circle selector ────────────────────────
@@ -258,46 +246,68 @@ public class HomeFragment extends Fragment {
         return "🫂";
     }
 
-    // ──────────────────────── Stats helpers ────────────────────────
+    // ──────────────────────── Todo preview ────────────────────────
 
-    /** Counts consecutive days ending today that have at least one check-in. */
-    private int calculateStreak(List<CheckIn> checkIns) {
-        Set<Long> checkedDays = new HashSet<>();
-        Calendar cal = Calendar.getInstance();
-        for (CheckIn c : checkIns) {
-            cal.setTimeInMillis(c.getTimestamp());
-            cal.set(Calendar.HOUR_OF_DAY, 0);
-            cal.set(Calendar.MINUTE, 0);
-            cal.set(Calendar.SECOND, 0);
-            cal.set(Calendar.MILLISECOND, 0);
-            checkedDays.add(cal.getTimeInMillis());
-        }
-        Calendar today = Calendar.getInstance();
-        today.set(Calendar.HOUR_OF_DAY, 0);
-        today.set(Calendar.MINUTE, 0);
-        today.set(Calendar.SECOND, 0);
-        today.set(Calendar.MILLISECOND, 0);
-        int streak = 0;
-        long dayMs = 24L * 60 * 60 * 1000;
-        long day = today.getTimeInMillis();
-        while (checkedDays.contains(day)) {
-            streak++;
-            day -= dayMs;
-        }
-        return streak;
-    }
+    private void setupTodoPreview(View view) {
+        LinearLayout container = view.findViewById(R.id.container_todo_preview);
+        TextView emptyText = view.findViewById(R.id.text_todo_empty);
 
-    /** Average mood score over the last 7 days, or 0 if no check-ins in that window. */
-    private float calculateWeekAvg(List<CheckIn> checkIns) {
-        long weekAgo = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000;
-        int sum = 0, count = 0;
-        for (CheckIn c : checkIns) {
-            if (c.getTimestamp() >= weekAgo) {
-                sum += c.getMoodScore();
-                count++;
-            }
-        }
-        return count > 0 ? (float) sum / count : 0f;
+        BottomNavigationView nav = requireActivity().findViewById(R.id.bottom_navigation);
+        view.findViewById(R.id.card_todo_preview).setOnClickListener(
+                v -> nav.setSelectedItemId(R.id.nav_todo));
+        view.findViewById(R.id.text_todo_see_all).setOnClickListener(
+                v -> nav.setSelectedItemId(R.id.nav_todo));
+
+        AppDatabase.getInstance(requireContext()).todoDao().getAll()
+                .observe(getViewLifecycleOwner(), todos -> {
+                    container.removeAllViews();
+
+                    List<Todo> incomplete = new ArrayList<>();
+                    if (todos != null) {
+                        for (Todo t : todos) {
+                            if (!t.isCompleted()) incomplete.add(t);
+                        }
+                    }
+
+                    if (incomplete.isEmpty()) {
+                        emptyText.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    emptyText.setVisibility(View.GONE);
+
+                    float density = requireContext().getResources().getDisplayMetrics().density;
+                    int showCount = Math.min(3, incomplete.size());
+
+                    for (int i = 0; i < showCount; i++) {
+                        if (i > 0) {
+                            View divider = new View(requireContext());
+                            divider.setBackgroundColor(0x18000000);
+                            container.addView(divider, new LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.MATCH_PARENT, (int) density));
+                        }
+                        TextView row = new TextView(requireContext());
+                        row.setText("▸  " + incomplete.get(i).getText());
+                        row.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+                        row.setTextColor(0xFF111827);
+                        int pad = (int) (10 * density);
+                        row.setPadding(0, pad, 0, pad);
+                        container.addView(row, new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT));
+                    }
+
+                    if (incomplete.size() > 3) {
+                        int extra = incomplete.size() - 3;
+                        TextView more = new TextView(requireContext());
+                        more.setText("+" + extra + " more task" + (extra == 1 ? "" : "s") + "  →");
+                        more.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
+                        more.setTextColor(0xFF6B7280);
+                        more.setPadding(0, (int) (8 * density), 0, 0);
+                        container.addView(more, new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT));
+                    }
+                });
     }
 
     // ──────────────────────── Helpers ────────────────────────

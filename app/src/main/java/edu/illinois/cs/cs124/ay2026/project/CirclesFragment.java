@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -51,7 +50,7 @@ public class CirclesFragment extends Fragment {
         adapter = new CircleAdapter();
         recycler.setAdapter(adapter);
 
-        TextView emptyState = view.findViewById(R.id.text_circles_empty);
+        View emptyState = view.findViewById(R.id.layout_circles_empty);
 
         // Observe circles from Firestore and keep the list up to date.
         circlesListener = CircleRepository.getInstance()

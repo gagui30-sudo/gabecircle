@@ -85,7 +85,7 @@ public class JournalFragment extends Fragment {
         recyclerView.setAdapter(adapter);
         attachSwipeToDelete(recyclerView);
 
-        TextView emptyState = view.findViewById(R.id.text_empty_state);
+        View emptyState = view.findViewById(R.id.layout_journal_empty);
 
         AppDatabase.getInstance(requireContext())
                 .journalEntryDao()
