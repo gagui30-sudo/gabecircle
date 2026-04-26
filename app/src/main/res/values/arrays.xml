@@ -132,4 +132,21 @@
         <item>calm</item>
     </string-array>
 
+
+    <!-- Fallback check-in prompts — shown when the Claude API is unavailable. -->
+    <string-array name="checkin_fallback_prompts">
+        <item>What\'s one thing that\'s been on your mind today that you haven\'t said out loud yet?</item>
+        <item>Think about the last time you felt genuinely at ease. What was happening around you?</item>
+        <item>Is there something you\'ve been putting off that\'s quietly stressing you out?</item>
+        <item>Who has shown up for you lately — even in a small way?</item>
+        <item>What does your body feel like right now — tight, tired, light, somewhere in between?</item>
+        <item>What\'s one thing you wish someone would ask you about today?</item>
+        <item>If you could change one thing about how today went, what would it be?</item>
+        <item>What are you carrying right now that you haven\'t put down in a while?</item>
+        <item>What\'s something you did recently that you\'re quietly proud of?</item>
+        <item>Is there a conversation you\'ve been avoiding? What makes it hard to have?</item>
+        <item>What would it look like to be genuinely kind to yourself today?</item>
+        <item>What\'s something small that brought you a moment of peace this week?</item>
+    </string-array>
+
 </resources>

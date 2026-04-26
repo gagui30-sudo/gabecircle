@@ -46,6 +46,14 @@
     <color name="journal_card">#20FFFFFF</color>      <!-- white glass at 12% — depth on midnight bg -->
     <color name="journal_card_stroke">#50B0CCE8</color> <!-- faint moonlight-blue border at 31% -->
 
+    <!-- Mood pill badge in member rows -->
+    <color name="mood_pill_bg">#F0FDF4</color>
+
+    <!-- Companion bubble (Check-In tab) -->
+    <color name="companion_card_bg">#FFF0FDF8</color>
+    <color name="companion_card_text">#FF111827</color>
+    <color name="mood_chip_selected">#FFCCFBF1</color>
+
     <!-- Per-circle background tints -->
     <color name="bg_circle_family">#EFF6FF</color>
     <color name="bg_circle_friends">#ECFDF5</color>

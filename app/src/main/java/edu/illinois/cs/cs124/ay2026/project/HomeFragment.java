@@ -102,7 +102,7 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.card_action_checkin).setOnClickListener(
                 v -> bottomNav.setSelectedItemId(R.id.nav_journal));
         view.findViewById(R.id.card_action_journal).setOnClickListener(
-                v -> bottomNav.setSelectedItemId(R.id.nav_journal));
+                v -> bottomNav.setSelectedItemId(R.id.nav_circles));
 
         // Settings button → Profile screen.
         view.findViewById(R.id.button_settings).setOnClickListener(v ->

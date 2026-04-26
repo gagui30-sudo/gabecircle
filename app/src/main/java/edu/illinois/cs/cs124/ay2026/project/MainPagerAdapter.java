@@ -7,12 +7,12 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 /**
  * Provides one fragment per tab in the order they appear in the bottom navigation bar:
- * Circles → Journal → Home → To-Do → Resources
+ * Circles → Check-In → Home → To-Do → Resources
  */
 public class MainPagerAdapter extends FragmentStateAdapter {
 
     static final int TAB_CIRCLES   = 0;
-    static final int TAB_JOURNAL   = 1;
+    static final int TAB_CHECK_IN   = 1;
     static final int TAB_HOME      = 2;
     static final int TAB_TODO      = 3;
     static final int TAB_RESOURCES = 4;
@@ -27,7 +27,7 @@ public class MainPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case TAB_CIRCLES:   return new CirclesFragment();
-            case TAB_JOURNAL:   return new JournalFragment();
+            case TAB_CHECK_IN:   return new CheckInFragment();
             case TAB_HOME:      return new HomeFragment();
             case TAB_TODO:      return new TodoFragment();
             case TAB_RESOURCES: return new ResourcesFragment();

@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.widget.FrameLayout;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
@@ -66,7 +67,7 @@ public class CheckInFragment extends Fragment {
 
     private int selectedChipIndex = 2; // default: middle chip (😐, score 6)
     private String currentAiPrompt = "";
-    private TextView[] chipViews;
+    private View[] chipViews;
 
     @Nullable
     @Override
@@ -81,22 +82,30 @@ public class CheckInFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Header — date + AI prompt.
+        // Companion avatar — circular purple gradient.
+        applyAvatarGradient(view.findViewById(R.id.companion_avatar));
+
+        // Date shown next to the avatar row.
         ((TextView) view.findViewById(R.id.text_checkin_date))
-                .setText(new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault())
+                .setText(new SimpleDateFormat("MMM d", Locale.getDefault())
                         .format(new Date()));
 
         TextView aiPromptView = view.findViewById(R.id.text_ai_prompt);
         loadAiPrompt(aiPromptView);
 
-        // Emoji mood chips.
-        chipViews = new TextView[CHIP_IDS.length];
+        // Mood chip columns — each is a LinearLayout container with emoji + label.
+        chipViews = new View[CHIP_IDS.length];
         for (int i = 0; i < CHIP_IDS.length; i++) {
             chipViews[i] = view.findViewById(CHIP_IDS[i]);
             final int index = i;
             chipViews[i].setOnClickListener(v -> selectChip(index));
         }
         selectChip(selectedChipIndex); // apply default highlight
+
+        // Shuffle button — loads a topic-aware follow-up prompt.
+        view.findViewById(R.id.button_shuffle_prompt)
+                .setOnClickListener(v -> loadFreshPrompt(
+                        view.findViewById(R.id.text_ai_prompt)));
 
         TextInputEditText noteInput = view.findViewById(R.id.input_note);
         Switch shareSwitch = view.findViewById(R.id.switch_share);
@@ -115,31 +124,40 @@ public class CheckInFragment extends Fragment {
 
     // ──────────────────────── Mood chips ────────────────────────
 
-    /** Highlights the selected chip and resets the others. */
+    /** Highlights the selected chip column and resets the others. */
     private void selectChip(int index) {
         selectedChipIndex = index;
         float density = requireContext().getResources().getDisplayMetrics().density;
-        float radius = 22 * density;
+        float radius = 14 * density;
+        int selectedColor = requireContext().getColor(R.color.mood_chip_selected);
 
         for (int i = 0; i < chipViews.length; i++) {
             GradientDrawable bg = new GradientDrawable();
-            bg.setShape(GradientDrawable.OVAL);
-            if (i == selectedChipIndex) {
-                bg.setColor(0xFFEDE9FE); // soft lavender highlight
-            } else {
-                bg.setColor(0x00000000); // transparent
-            }
+            bg.setShape(GradientDrawable.RECTANGLE);
             bg.setCornerRadius(radius);
+            bg.setColor(i == selectedChipIndex ? selectedColor : 0x00000000);
             chipViews[i].setBackground(bg);
         }
+    }
+
+    // ──────────────────────── Companion avatar ──────────────────
+
+    private void applyAvatarGradient(FrameLayout avatar) {
+        float density = requireContext().getResources().getDisplayMetrics().density;
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF10B981, 0xFF06B6D4});
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setCornerRadius(23 * density);
+        avatar.setBackground(bg);
     }
 
     // ──────────────────────── AI prompt ────────────────────────
 
     private void loadAiPrompt(TextView promptView) {
-        String apiKey = BuildConfig.CLAUDE_API_KEY;
+        String apiKey = BuildConfig.CLAUDE_API_KEY.trim();
         if (apiKey.isEmpty()) {
-            promptView.setText("How are you feeling today?");
+            fadeInPrompt(promptView, fallbackPrompt());
             return;
         }
 
@@ -151,7 +169,7 @@ public class CheckInFragment extends Fragment {
             String cached = cache.getString("prompt", "");
             if (!cached.isEmpty()) {
                 currentAiPrompt = cached;
-                promptView.setText(cached);
+                fadeInPrompt(promptView, cached);
                 return;
             }
         }
@@ -161,23 +179,65 @@ public class CheckInFragment extends Fragment {
 
         Executors.newSingleThreadExecutor().execute(() -> {
             List<CheckIn> recent = db.checkInDao().getRecent(5);
-
             try {
                 String prompt = claude.generateCheckInPrompt(recent);
                 currentAiPrompt = prompt;
-                // Cache so we don't hit the API again until tomorrow.
                 cache.edit().putString("date", today).putString("prompt", prompt).apply();
                 if (isAdded()) {
-                    requireActivity().runOnUiThread(() -> promptView.setText(prompt));
+                    requireActivity().runOnUiThread(() -> fadeInPrompt(promptView, prompt));
                 }
-            } catch (IOException e) {
+            } catch (Exception e) {
                 Log.e("ClaudeApi", "Failed to load AI prompt", e);
                 if (isAdded()) {
-                    requireActivity().runOnUiThread(() ->
-                            promptView.setText("How are you feeling today?"));
+                    requireActivity().runOnUiThread(() -> fadeInPrompt(promptView, fallbackPrompt()));
                 }
             }
         });
+    }
+
+    private void fadeInPrompt(TextView promptView, String text) {
+        promptView.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+            promptView.setText(text);
+            promptView.animate().alpha(1f).setDuration(350).start();
+        }).start();
+    }
+
+    /**
+     * Bypasses the daily cache and asks Claude for a topic-specific follow-up
+     * based on what the user has written in past check-ins.
+     */
+    private void loadFreshPrompt(TextView promptView) {
+        String apiKey = BuildConfig.CLAUDE_API_KEY.trim();
+        if (apiKey.isEmpty()) {
+            fadeInPrompt(promptView, fallbackPrompt());
+            return;
+        }
+
+        fadeInPrompt(promptView, getString(R.string.companion_thinking));
+
+        AppDatabase db = AppDatabase.getInstance(requireContext());
+        ClaudeApiClient claude = new ClaudeApiClient(apiKey);
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            List<CheckIn> recent = db.checkInDao().getRecent(7);
+            try {
+                String prompt = claude.generateTopicFollowUpPrompt(recent);
+                currentAiPrompt = prompt;
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() -> fadeInPrompt(promptView, prompt));
+                }
+            } catch (Exception e) {
+                Log.e("ClaudeApi", "Failed to load fresh prompt", e);
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() -> fadeInPrompt(promptView, fallbackPrompt()));
+                }
+            }
+        });
+    }
+
+    private String fallbackPrompt() {
+        String[] prompts = getResources().getStringArray(R.array.checkin_fallback_prompts);
+        return prompts[new Random().nextInt(prompts.length)];
     }
 
     // ──────────────────────── Save ────────────────────────

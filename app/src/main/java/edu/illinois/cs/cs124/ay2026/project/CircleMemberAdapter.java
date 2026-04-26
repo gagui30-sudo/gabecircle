@@ -1,4 +1,4 @@
-package edu.illinois.cs.cs124.ay2026.project;
+﻿package edu.illinois.cs.cs124.ay2026.project;
 
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
@@ -81,27 +81,37 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
 
         // Last check-in label — show days ago and flag overdue members.
         long lastCheckIn = member.getLastCheckInAt();
-        long msAgo = System.currentTimeMillis() - lastCheckIn;
-        long daysAgo = TimeUnit.MILLISECONDS.toDays(msAgo);
-
-        if (daysAgo == 0) {
-            holder.lastCheckInText.setText("Checked in today");
-            holder.lastCheckInText.setTextColor(0xFF4CAF50); // green
-        } else if (daysAgo == 1) {
-            holder.lastCheckInText.setText("Checked in yesterday");
-            holder.lastCheckInText.setTextColor(0xFF9E9E9E); // grey
-        } else if (daysAgo >= 2) {
-            holder.lastCheckInText.setText("Last seen " + daysAgo + " days ago");
-            holder.lastCheckInText.setTextColor(0xFFFF9800); // amber — overdue
+        if (lastCheckIn == 0) {
+            holder.lastCheckInText.setText("Not checked in yet");
+            holder.lastCheckInText.setTextColor(0xFF9E9E9E);
+        } else {
+            long msAgo = System.currentTimeMillis() - lastCheckIn;
+            long daysAgo = TimeUnit.MILLISECONDS.toDays(msAgo);
+            if (daysAgo == 0) {
+                holder.lastCheckInText.setText("Checked in today");
+                holder.lastCheckInText.setTextColor(0xFF4CAF50); // green
+            } else if (daysAgo == 1) {
+                holder.lastCheckInText.setText("Checked in yesterday");
+                holder.lastCheckInText.setTextColor(0xFF9E9E9E); // grey
+            } else {
+                holder.lastCheckInText.setText("Last seen " + daysAgo + " days ago");
+                holder.lastCheckInText.setTextColor(0xFFFF9800); // amber — overdue
+            }
         }
 
-        // Shared mood + note (only visible when the member chose to share).
+        // Shared mood + note (visible whenever the member shared their mood score).
         int moodScore = member.getLastMoodScore();
         String sharedNote = member.getSharedNote();
-        if (moodScore > 0 && sharedNote != null && !sharedNote.isEmpty()) {
-            String preview = sharedNote.length() > 60
-                    ? sharedNote.substring(0, 60) + "…" : sharedNote;
-            holder.sharedMoodText.setText(moodEmoji(moodScore) + " “" + preview + "”");
+        if (moodScore > 0) {
+            String moodLabel = moodLabel(moodScore);
+            if (sharedNote != null && !sharedNote.isEmpty()) {
+                String preview = sharedNote.length() > 60
+                        ? sharedNote.substring(0, 60) + "..." : sharedNote;
+                holder.sharedMoodText.setText(
+                        moodEmoji(moodScore) + " " + moodLabel + ": " + preview);
+            } else {
+                holder.sharedMoodText.setText(moodEmoji(moodScore) + " Feeling " + moodLabel);
+            }
             holder.sharedMoodText.setVisibility(View.VISIBLE);
         } else {
             holder.sharedMoodText.setVisibility(View.GONE);
@@ -133,6 +143,14 @@ public class CircleMemberAdapter extends RecyclerView.Adapter<CircleMemberAdapte
         if (score <= 6) return "😐";
         if (score <= 8) return "🙂";
         return "😊";
+    }
+
+    private static String moodLabel(int score) {
+        if (score <= 2) return "Rough";
+        if (score <= 4) return "Low";
+        if (score <= 6) return "Okay";
+        if (score <= 8) return "Good";
+        return "Great";
     }
 
     static class MemberViewHolder extends RecyclerView.ViewHolder {

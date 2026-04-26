@@ -30,11 +30,16 @@ public class ClaudeApiClient {
      * its check-in prompts short, personal, and open-ended.
      */
     private static final String SYSTEM_PROMPT =
-            "You are a warm, empathetic companion inside a mental health support app called Circle. "
-            + "Your role is to help users reflect on how they're feeling through gentle, open-ended "
-            + "check-in questions. You are NOT a therapist and should never diagnose or give medical "
-            + "advice. Keep your check-in prompt to 1–2 short sentences. Make it feel personal based "
-            + "on the user's recent mood history when provided. Always end with a question.";
+            "You are Compass, a warm companion inside a mental health support app called Circle. "
+            + "Your role is to open each check-in with a single thoughtful, open-ended question "
+            + "that invites genuine reflection. "
+            + "When the user has past check-ins, make the question feel personal — reference a mood "
+            + "pattern or theme you noticed. "
+            + "When there is no history, ask something unexpected and specific — not 'how are you "
+            + "feeling?' but something like 'What's one thing you haven't said out loud yet today?' "
+            + "or 'Is there something quietly stressing you out that you haven't dealt with yet?' "
+            + "Keep it to 1–2 short sentences. Always end with a question. "
+            + "You are NOT a therapist — never diagnose or give advice.";
 
     private static final String CRISIS_SYSTEM_PROMPT =
             "You are a deeply empathetic companion inside a mental health support app called Circle. "
@@ -45,6 +50,20 @@ public class ClaudeApiClient {
             + "Do NOT ask a question. Do NOT mention therapy or crisis hotlines (those will be shown "
             + "separately). End with a genuine reassurance that they are not alone and that the people "
             + "who care about them are there.";
+
+    private static final String TOPIC_FOLLOWUP_SYSTEM_PROMPT =
+            "You are Compass, a warm companion inside a mental health support app called Circle. "
+            + "Read the user's recent check-in notes carefully and find a specific topic, theme, "
+            + "person, place, or situation they actually mentioned — for example: a class, a friend's "
+            + "name, work stress, a conversation they had, something they were worried about, or a "
+            + "good thing that happened. Write a follow-up prompt that feels like you genuinely "
+            + "remembered what they shared and are curious to hear more. "
+            + "Examples of the style to aim for: "
+            + "\"You mentioned school felt heavy last time — did anything shift this week?\" "
+            + "\"It sounds like that conversation with your friend stayed with you. What came out of it?\" "
+            + "Keep it to 1–2 short, warm sentences. Always end with a question. "
+            + "Never ask a generic 'how are you feeling?' — always anchor to something specific they said. "
+            + "If there are no past notes, write a warm first-check-in welcome question instead.";
 
     private static final String FOLLOW_UP_SYSTEM_PROMPT =
             "You are a warm journaling companion inside a mental health support app called Circle. "
@@ -104,6 +123,76 @@ public class ClaudeApiClient {
         body.addProperty("model", MODEL);
         body.addProperty("max_tokens", 150);
         body.addProperty("system", SYSTEM_PROMPT);
+
+        JsonArray messages = new JsonArray();
+        JsonObject userMsg = new JsonObject();
+        userMsg.addProperty("role", "user");
+        userMsg.addProperty("content", userMessage);
+        messages.add(userMsg);
+        body.add("messages", messages);
+
+        Request request = new Request.Builder()
+                .url(API_URL)
+                .header("x-api-key", apiKey)
+                .header("anthropic-version", "2023-06-01")
+                .header("content-type", "application/json")
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+
+        try (Response response = http.newCall(request).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new IOException("Claude API error: " + response.code());
+            }
+            String responseBody = response.body().string();
+            JsonObject json = JsonParser.parseString(responseBody).getAsJsonObject();
+            return json.getAsJsonArray("content")
+                    .get(0).getAsJsonObject()
+                    .get("text").getAsString()
+                    .trim();
+        }
+    }
+
+    /**
+     * Generates a topic-specific follow-up prompt by mining concrete subjects
+     * (school, friends, work, events) from the user's past check-in notes.
+     * Used by the shuffle button — always bypasses the daily cache.
+     */
+    public String generateTopicFollowUpPrompt(List<CheckIn> recentCheckIns) throws IOException {
+        String userMessage;
+        boolean hasNotes = false;
+        StringBuilder sb = new StringBuilder(
+                "Here are the user's recent check-ins (oldest first). "
+                + "Pay close attention to what they actually wrote — look for specific topics, "
+                + "people, places, or events:\n");
+
+        if (recentCheckIns != null) {
+            for (int i = recentCheckIns.size() - 1; i >= 0; i--) {
+                CheckIn c = recentCheckIns.get(i);
+                String note = c.getNote();
+                if (note != null && !note.isEmpty()) {
+                    String snippet = note.length() > 200 ? note.substring(0, 200) + "…" : note;
+                    sb.append("- Mood ").append(c.getMoodScore()).append("/10: \"")
+                      .append(snippet).append("\"\n");
+                    hasNotes = true;
+                }
+            }
+        }
+
+        if (hasNotes) {
+            sb.append("Pick ONE specific topic they mentioned and write a follow-up prompt about it.");
+            userMessage = sb.toString();
+        } else {
+            userMessage = "The user hasn't written much yet. Generate a genuinely thoughtful, "
+                    + "specific check-in question — something unexpected that makes them pause "
+                    + "and reflect. Avoid generic questions like 'how are you feeling?' — "
+                    + "ask about something concrete: a relationship, a worry they might be carrying, "
+                    + "a recent win, or a decision they're sitting with.";
+        }
+
+        JsonObject body = new JsonObject();
+        body.addProperty("model", MODEL);
+        body.addProperty("max_tokens", 150);
+        body.addProperty("system", TOPIC_FOLLOWUP_SYSTEM_PROMPT);
 
         JsonArray messages = new JsonArray();
         JsonObject userMsg = new JsonObject();

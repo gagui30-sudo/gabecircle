@@ -19,6 +19,7 @@
     <string name="home_quick_actions_label">Quick Actions</string>
     <string name="home_action_checkin_sub">Track your mood</string>
     <string name="home_action_journal_sub">Reflect &amp; grow</string>
+    <string name="home_action_circles_sub">See your groups</string>
 
     <!-- Home screen -->
     <string name="home_greeting">Good morning!</string>
@@ -62,10 +63,19 @@
     <string name="check_in_mood_value">%1$d / 10</string>
     <string name="check_in_scale_low">1 — Struggling</string>
     <string name="check_in_scale_high">10 — Thriving</string>
-    <string name="check_in_note_hint">Write freely — what\'s on your mind today?</string>
+    <string name="companion_name">Compass</string>
+    <string name="companion_subtitle">Your check-in companion</string>
+    <string name="companion_thinking">Compass is thinking…</string>
+    <string name="companion_shuffle">↻  different question</string>
+    <string name="mood_label_1">Rough</string>
+    <string name="mood_label_2">Low</string>
+    <string name="mood_label_3">Okay</string>
+    <string name="mood_label_4">Good</string>
+    <string name="mood_label_5">Great</string>
+    <string name="check_in_note_hint">Tell Compass what\'s on your mind…</string>
     <string name="check_in_note_required">Please add a short note before submitting.</string>
     <string name="check_in_share_label">Share with my Circle</string>
-    <string name="check_in_submit">Submit Check-In</string>
+    <string name="check_in_submit">Send Check-In</string>
     <string name="check_in_saved">Check-in saved!</string>
 
     <!-- Journal screen -->

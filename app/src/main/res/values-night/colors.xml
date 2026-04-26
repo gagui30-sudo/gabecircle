@@ -23,6 +23,14 @@
     <color name="surface_variant">#334155</color>
     <color name="on_surface_variant">#94A3B8</color>
 
+    <!-- Mood pill badge in member rows -->
+    <color name="mood_pill_bg">#1A3D2B</color>
+
+    <!-- Companion bubble (Check-In tab) -->
+    <color name="companion_card_bg">#FF0D2B24</color>
+    <color name="companion_card_text">#FFD1FAE5</color>
+    <color name="mood_chip_selected">#FF134E4A</color>
+
     <!-- Error -->
     <color name="error">#FCA5A5</color>
     <color name="on_error">#7F1D1D</color>
