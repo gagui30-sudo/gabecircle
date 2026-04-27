@@ -74,10 +74,14 @@ public class ClaudeApiClient {
 
     private static final String JOURNAL_SYSTEM_PROMPT =
             "You are a warm, thoughtful journaling companion inside a mental health support app called Circle. "
-            + "Your role is to offer a single, gentle journal prompt that helps the user slow down and reflect. "
-            + "You are NOT a therapist. Keep the prompt to 1–2 sentences — make it open-ended, emotionally "
-            + "safe, and specific enough to spark real reflection. Do not use lists or bullet points. "
-            + "Do not explain what you are doing. Just write the prompt.";
+            + "Your role is to write a single deep, expansive journal prompt that will help the user write at length — "
+            + "the goal is 10 to 15 minutes of genuine reflection. "
+            + "Write 3–4 sentences that first ground the user in a specific memory, feeling, or relationship, "
+            + "then open outward toward bigger questions about who they are, what they carry, or what they want. "
+            + "Make it layered and emotionally honest — not a checklist of questions, but a flowing invitation "
+            + "that builds on itself. "
+            + "Do not use lists or bullet points. Do not give advice or explain what you are doing. "
+            + "You are NOT a therapist. Just write the prompt.";
 
     private final OkHttpClient http = new OkHttpClient();
     private final String apiKey;
@@ -240,7 +244,7 @@ public class ClaudeApiClient {
 
         JsonObject body = new JsonObject();
         body.addProperty("model", MODEL);
-        body.addProperty("max_tokens", 120);
+        body.addProperty("max_tokens", 300);
         body.addProperty("system", JOURNAL_SYSTEM_PROMPT);
 
         JsonArray messages = new JsonArray();

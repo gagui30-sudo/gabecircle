@@ -1,38 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Daily journal prompts — one is shown per day, cycling through the list. -->
+    <!-- Daily journal prompts — one is shown per day, cycling through the list.
+         These are intentionally deep and expansive so the user writes at length. -->
     <string-array name="journal_prompts">
-        <item>What made you smile today?</item>
-        <item>What\'s one thing you\'re grateful for right now?</item>
-        <item>Describe how your body feels at this moment.</item>
-        <item>What\'s been weighing on your mind lately?</item>
-        <item>If today had a color, what would it be and why?</item>
-        <item>What\'s one small win you had this week?</item>
-        <item>Who in your life are you grateful for, and why?</item>
-        <item>What\'s something you\'re looking forward to?</item>
-        <item>How did you take care of yourself today?</item>
-        <item>What emotion have you felt most strongly today?</item>
-        <item>Is there something you\'ve been avoiding? What would it take to face it?</item>
-        <item>What does "feeling okay" look like for you?</item>
-        <item>Describe a recent moment when you felt at peace.</item>
-        <item>What boundaries did you set — or wish you had set — today?</item>
-        <item>What\'s something kind you did for yourself or others recently?</item>
-        <item>What would you tell a close friend going through what you\'re experiencing?</item>
-        <item>What patterns have you noticed in your mood this week?</item>
-        <item>What gives you energy, and what tends to drain it?</item>
-        <item>What\'s one thing you could let go of to feel a little lighter?</item>
-        <item>How did today compare to what you hoped it would be?</item>
-        <item>What\'s something you need but haven\'t asked for?</item>
-        <item>Describe a challenge you\'re facing. What\'s one small step forward?</item>
-        <item>Name three things you can see, hear, or feel right now.</item>
-        <item>What does your inner voice sound like today — kind or critical?</item>
-        <item>What\'s something that surprised you recently?</item>
-        <item>How have you grown over the past month?</item>
-        <item>What does real rest look like for you?</item>
-        <item>What do you wish others understood about how you\'re feeling?</item>
-        <item>What\'s one thing that brought you comfort this week?</item>
-        <item>If you could send a message to your future self, what would you say?</item>
+        <item>Think back to the last time you felt genuinely understood by someone. What was happening, and what did they say or do that made you feel truly seen? Write about what it means to you to feel known by another person, and whether that feeling is present in your life right now.</item>
+        <item>There is often a gap between the person others see and the person you feel yourself to be on the inside. Describe both versions -- who you show to the world, and who lives quietly beneath that. What would change if those two versions were allowed to be closer together?</item>
+        <item>Pick one relationship in your life that has shifted significantly over the past year. What changed, and why? Write in detail about how that shift has shaped you -- what you miss, what you have gained, and what it tells you about who you are becoming.</item>
+        <item>You are carrying something right now -- a fear, a hope, a regret, or a feeling you have not yet named -- that you have not put into words. Give yourself permission to write it out here, fully and honestly. What is it, and how long have you been holding it?</item>
+        <item>Describe your last week as if you were writing a chapter in a book about your life. Include the small moments that seemed insignificant at the time -- the in-between spaces, the quiet frustrations, the brief flashes of goodness. What does this chapter say about where you are right now?</item>
+        <item>Think about something you have been avoiding -- a conversation, a decision, an emotion, or a task. Write honestly about what makes it so hard to face. What do you imagine will happen if you do face it, and what do you imagine will happen if you keep putting it off?</item>
+        <item>What do you believe about yourself that you wish were not true? And what do you believe about yourself that gives you real strength, even on difficult days? Write about both, and trace where those beliefs came from -- who taught them to you, and whether they still serve you.</item>
+        <item>Describe a version of your life that you have quietly let go of -- something you once wanted, dreamed about, or worked toward that no longer feels possible or right. How did that version end? What do you feel when you think about it now, and what has grown in its place?</item>
+        <item>Write about someone in your life who is struggling right now. What do you notice about them that they might not see themselves? What do you wish you could say or do? And what does watching them go through this stir up inside you?</item>
+        <item>What does the word "home" mean to you -- not a place, but a feeling? Describe the moments, people, or spaces where you have felt most at home in your life. Where does that feeling live right now, and where does it feel most absent?</item>
+        <item>Think about the last time you were surprised by yourself -- when you reacted to something in a way you did not expect, discovered a feeling you did not know was there, or found a strength or weakness you had not seen before. Write about what that revealed.</item>
+        <item>Write about a memory from your past that you return to often -- one that keeps showing up, even when you are not looking for it. What is happening in it? Why do you think it has stayed with you? What do you think it is trying to tell you?</item>
+        <item>What are you most afraid other people see when they look at you? And what do you wish they could see that they might be missing? Write about the space between how you feel you are perceived and how you hope to be known.</item>
+        <item>Describe a decision you are sitting with right now -- one that feels heavy or unresolved. Write out every side of it in as much honesty as you can. What does each option cost you, and what might it give you? What does your gut say when the noise quiets down?</item>
+        <item>Write a letter to the version of yourself from five years ago. What would you warn them about? What would you tell them not to worry so much about? What do you wish they had known that you know now -- and what do you wish the you of today could still believe?</item>
+        <item>Is there something you have always wanted to say to someone but have never been able to? Write it here -- fully, without holding back -- as if they will never read it. What would it feel like to finally say it?</item>
+        <item>Think of a time when you acted out of fear rather than out of what you actually wanted. What were you afraid of? What did you do instead of what you wanted? Looking back, what would you have done differently -- and what would that have cost you?</item>
+        <item>What does "being okay" look like for you on a genuinely hard day -- not happy, not fixed, just okay? Describe the small things that help, the things that make it worse, and what it feels like from the inside when you are barely holding on but still holding.</item>
+        <item>Write about a version of your future self -- in five or ten years -- in as much detail as you can. What does their life look like? How do they carry themselves? What have they let go of, and what have they built? What would it take to become that person?</item>
+        <item>What do you owe yourself right now that you have been putting off giving? It could be rest, honesty, forgiveness, change, or simply permission to feel something fully. Write about why it has been so hard to give yourself this -- and what it might look like to start.</item>
     </string-array>
 
     <!--

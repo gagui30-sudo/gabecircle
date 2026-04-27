@@ -26,6 +26,10 @@ public interface CheckInDao {
     @Query("SELECT * FROM check_ins ORDER BY timestamp DESC LIMIT :limit")
     List<CheckIn> getRecent(int limit);
 
+    /** Return the most recent check-in submitted today, or null if none exists yet. */
+    @Query("SELECT * FROM check_ins WHERE timestamp >= :dayStart AND timestamp < :dayEnd ORDER BY timestamp DESC LIMIT 1")
+    CheckIn getCheckInForToday(long dayStart, long dayEnd);
+
     @Query("DELETE FROM check_ins")
     void deleteAll();
 }

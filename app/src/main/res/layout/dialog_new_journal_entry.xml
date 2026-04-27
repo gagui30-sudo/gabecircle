@@ -63,8 +63,8 @@
             android:layout_height="wrap_content"
             android:gravity="top"
             android:inputType="textMultiLine|textCapSentences"
-            android:lines="5"
-            android:maxLines="10" />
+            android:lines="12"
+            android:maxLines="100" />
 
     </com.google.android.material.textfield.TextInputLayout>
 

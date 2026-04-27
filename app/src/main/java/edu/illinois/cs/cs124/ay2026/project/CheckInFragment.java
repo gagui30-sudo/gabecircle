@@ -5,15 +5,16 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.widget.FrameLayout;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.FrameLayout;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -33,6 +34,7 @@ import edu.illinois.cs.cs124.ay2026.project.data.CircleRepository;
 import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -64,6 +66,9 @@ public class CheckInFragment extends Fragment {
     private static final String[] MOOD_TAGS = {
         "Struggling", "Low", "Okay", "Good", "Great"
     };
+
+    private Handler timerHandler;
+    private Runnable timerRunnable;
 
     private int selectedChipIndex = 2; // default: middle chip (😐, score 6)
     private String currentAiPrompt = "";
@@ -114,12 +119,19 @@ public class CheckInFragment extends Fragment {
         submitButton.setOnClickListener(v -> saveEntry(noteInput, shareSwitch, aiPromptView));
 
         setupHistory(view);
+        checkIfAlreadyDoneToday(aiPromptView);
     }
 
     @Override
     public void onResume() {
         super.onResume();
         TimeGradient.apply(getView());
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        stopCountdownTimer();
     }
 
     // ──────────────────────── Mood chips ────────────────────────
@@ -282,6 +294,7 @@ public class CheckInFragment extends Fragment {
                     shareSwitch.setChecked(false);
                     selectChip(2);
                     showSaveFeedback(moodScore, note);
+                    showCompletedState(moodScore, note);
                 });
             }
         });
@@ -434,6 +447,93 @@ public class CheckInFragment extends Fragment {
     private String randomEncouragement() {
         String[] messages = getResources().getStringArray(R.array.encouragement_messages);
         return messages[new Random().nextInt(messages.length)];
+    }
+
+    // ──────────────────────── Daily check-in gate ────────────────────────
+
+    private void checkIfAlreadyDoneToday(TextView aiPromptView) {
+        AppDatabase db = AppDatabase.getInstance(requireContext());
+        Executors.newSingleThreadExecutor().execute(() -> {
+            Calendar cal = Calendar.getInstance();
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            long dayStart = cal.getTimeInMillis();
+            long dayEnd = dayStart + 24L * 60 * 60 * 1000;
+            CheckIn existing = db.checkInDao().getCheckInForToday(dayStart, dayEnd);
+            if (existing != null && isAdded()) {
+                String note = existing.getNote() != null ? existing.getNote() : "";
+                requireActivity().runOnUiThread(() ->
+                        showCompletedState(existing.getMoodScore(), note));
+            }
+        });
+    }
+
+    private void showCompletedState(int moodScore, String note) {
+        View view = getView();
+        if (view == null) return;
+        ((TextView) view.findViewById(R.id.text_ai_prompt))
+                .setText("You've checked in today. Well done for showing up for yourself.");
+        view.findViewById(R.id.button_shuffle_prompt).setVisibility(View.GONE);
+        view.findViewById(R.id.card_response).setVisibility(View.GONE);
+        view.findViewById(R.id.button_submit_checkin).setVisibility(View.GONE);
+        View cardCompleted = view.findViewById(R.id.card_completed);
+        cardCompleted.setVisibility(View.VISIBLE);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(0xFF10B981);
+        cardCompleted.findViewById(R.id.text_checkmark).setBackground(circle);
+        ((TextView) cardCompleted.findViewById(R.id.text_completed_mood))
+                .setText(moodEmojiFromScore(moodScore));
+        TextView noteView = cardCompleted.findViewById(R.id.text_completed_note);
+        if (note != null && !note.isEmpty()) {
+            String preview = note.length() > 120 ? note.substring(0, 120) + "..." : note;
+            noteView.setText(preview);
+            noteView.setVisibility(View.VISIBLE);
+        } else {
+            noteView.setVisibility(View.GONE);
+        }
+        startCountdownTimer(cardCompleted.findViewById(R.id.text_next_checkin_timer));
+    }
+
+    private void startCountdownTimer(TextView timerView) {
+        stopCountdownTimer();
+        timerHandler = new Handler(Looper.getMainLooper());
+        timerRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (!isAdded() || timerView == null) return;
+                Calendar tomorrow = Calendar.getInstance();
+                tomorrow.add(Calendar.DAY_OF_YEAR, 1);
+                tomorrow.set(Calendar.HOUR_OF_DAY, 0);
+                tomorrow.set(Calendar.MINUTE, 0);
+                tomorrow.set(Calendar.SECOND, 0);
+                tomorrow.set(Calendar.MILLISECOND, 0);
+                long millis = tomorrow.getTimeInMillis() - System.currentTimeMillis();
+                long hours = millis / (60 * 60 * 1000);
+                long minutes = (millis % (60 * 60 * 1000)) / (60 * 1000);
+                long seconds = (millis % (60 * 1000)) / 1000;
+                timerView.setText(String.format(Locale.getDefault(),
+                        "Next check-in in %02d:%02d:%02d", hours, minutes, seconds));
+                timerHandler.postDelayed(this, 1000);
+            }
+        };
+        timerHandler.post(timerRunnable);
+    }
+
+    private void stopCountdownTimer() {
+        if (timerHandler != null && timerRunnable != null) {
+            timerHandler.removeCallbacks(timerRunnable);
+        }
+    }
+
+    private String moodEmojiFromScore(int score) {
+        if (score <= 2) return "😔";
+        if (score <= 4) return "😕";
+        if (score <= 6) return "😐";
+        if (score <= 8) return "😊";
+        return "😄";
     }
 
     // ──────────────────────── History ────────────────────────
