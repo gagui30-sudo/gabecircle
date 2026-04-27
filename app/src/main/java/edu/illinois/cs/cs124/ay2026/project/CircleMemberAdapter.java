@@ -1,4 +1,4 @@
-﻿package edu.illinois.cs.cs124.ay2026.project;
+package edu.illinois.cs.cs124.ay2026.project;
 
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;

@@ -42,6 +42,9 @@ public class MainActivity extends AppCompatActivity {
 
         viewPager.setAdapter(new MainPagerAdapter(this));
         viewPager.setPageTransformer(new ZoomPageTransformer());
+        // Disable outer swipe — the wellness tab hosts its own inner ViewPager2,
+        // and nested horizontal pagers conflict on touch. Bottom nav handles tab switching.
+        viewPager.setUserInputEnabled(false);
 
         // Swipe → update bottom nav.
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {

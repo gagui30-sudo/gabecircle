@@ -23,6 +23,10 @@ public interface JournalEntryDao {
     @Query("SELECT * FROM journal_entries ORDER BY timestamp DESC")
     LiveData<List<JournalEntry>> getAll();
 
+    /** Return the most recent {@code limit} journal entries, newest first. For background-thread use. */
+    @Query("SELECT * FROM journal_entries ORDER BY timestamp DESC LIMIT :limit")
+    List<JournalEntry> getRecent(int limit);
+
     @Query("DELETE FROM journal_entries")
     void deleteAll();
 }

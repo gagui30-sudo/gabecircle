@@ -27,7 +27,7 @@ public class MainPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case TAB_CIRCLES:   return new CirclesFragment();
-            case TAB_CHECK_IN:   return new CheckInFragment();
+            case TAB_CHECK_IN:   return new WellnessContainerFragment();
             case TAB_HOME:      return new HomeFragment();
             case TAB_TODO:      return new TodoFragment();
             case TAB_RESOURCES: return new ResourcesFragment();
