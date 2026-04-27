@@ -20,7 +20,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.Executors;
 
 /**
  * Center page of the WellnessContainerFragment — the "Today" dashboard.
@@ -32,6 +31,10 @@ public class WellnessHubFragment extends Fragment {
 
     private static final SimpleDateFormat DATE_FMT =
             new SimpleDateFormat("MMM d", Locale.getDefault());
+
+    // Cached latest data — updated by LiveData observers so rebind() always has both.
+    private List<CheckIn> latestCheckIns = Collections.emptyList();
+    private List<JournalEntry> latestJournals = Collections.emptyList();
 
     @Nullable
     @Override
@@ -58,27 +61,43 @@ public class WellnessHubFragment extends Fragment {
 
     private void loadData(View view) {
         AppDatabase db = AppDatabase.getInstance(requireContext());
-        Executors.newSingleThreadExecutor().execute(() -> {
-            List<CheckIn> recent = db.checkInDao().getRecent(30);
-            List<JournalEntry> journals = db.journalEntryDao().getRecent(30);
 
-            // MoodChartView expects oldest → newest
-            List<CheckIn> oldestFirst = new ArrayList<>(recent);
-            Collections.reverse(oldestFirst);
-
-            int streak = computeStreak(recent);
-            float avgMood = computeAvgMood(recent);
-            int journalCountWeek = countThisWeek(journals);
-            List<JournalEntry> journalPreview = journals.size() > 3 ? journals.subList(0, 3) : journals;
-
-            if (!isAdded() || getView() == null) return;
-            requireActivity().runOnUiThread(() -> {
-                bindChart(view, oldestFirst);
-                bindStats(view, streak, avgMood, journalCountWeek);
-                bindRecentCheckIns(view, recent);
-                bindRecentJournals(view, journalPreview);
-            });
+        // checkInDao().getAll() → oldest-first (ASC). Any insert or delete triggers the observer.
+        db.checkInDao().getAll().observe(getViewLifecycleOwner(), checkIns -> {
+            latestCheckIns = checkIns != null ? checkIns : Collections.emptyList();
+            rebind(view);
         });
+
+        // journalEntryDao().getAll() → newest-first (DESC).
+        db.journalEntryDao().getAll().observe(getViewLifecycleOwner(), journals -> {
+            latestJournals = journals != null ? journals : Collections.emptyList();
+            rebind(view);
+        });
+    }
+
+    private void rebind(View view) {
+        if (!isAdded() || view == null) return;
+
+        // Chart needs oldest-first — latestCheckIns is already ASC.
+        bindChart(view, latestCheckIns);
+
+        // Stats: order doesn't matter for timestamp comparisons.
+        int streak = computeStreak(latestCheckIns);
+        float avgMood = computeAvgMood(latestCheckIns);
+        int journalCount = countThisWeek(latestJournals);
+        bindStats(view, streak, avgMood, journalCount);
+
+        // Recent check-ins preview: take the 3 newest from the oldest-first list.
+        int ciStart = Math.max(0, latestCheckIns.size() - 3);
+        List<CheckIn> recent3 = new ArrayList<>(
+                latestCheckIns.subList(ciStart, latestCheckIns.size()));
+        Collections.reverse(recent3);
+        bindRecentCheckIns(view, recent3);
+
+        // latestJournals is already newest-first.
+        List<JournalEntry> journals3 = latestJournals.size() > 3
+                ? latestJournals.subList(0, 3) : latestJournals;
+        bindRecentJournals(view, journals3);
     }
 
     private void bindChart(View view, List<CheckIn> oldestFirst) {
@@ -95,11 +114,15 @@ public class WellnessHubFragment extends Fragment {
     }
 
     private void bindRecentCheckIns(View view, List<CheckIn> checkIns) {
-        if (checkIns.isEmpty()) return;
-        view.findViewById(R.id.card_recent_checkins).setVisibility(View.VISIBLE);
+        View card = view.findViewById(R.id.card_recent_checkins);
         LinearLayout container = view.findViewById(R.id.container_recent_checkins);
-        int limit = Math.min(3, checkIns.size());
-        for (int i = 0; i < limit; i++) {
+        container.removeAllViews();
+        if (checkIns.isEmpty()) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+        card.setVisibility(View.VISIBLE);
+        for (int i = 0; i < checkIns.size(); i++) {
             if (i > 0) container.addView(divider());
             container.addView(buildCheckInRow(checkIns.get(i)));
         }
@@ -142,9 +165,14 @@ public class WellnessHubFragment extends Fragment {
     }
 
     private void bindRecentJournals(View view, List<JournalEntry> entries) {
-        if (entries.isEmpty()) return;
-        view.findViewById(R.id.card_recent_journals).setVisibility(View.VISIBLE);
+        View card = view.findViewById(R.id.card_recent_journals);
         LinearLayout container = view.findViewById(R.id.container_recent_journals);
+        container.removeAllViews();
+        if (entries.isEmpty()) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+        card.setVisibility(View.VISIBLE);
         for (int i = 0; i < entries.size(); i++) {
             if (i > 0) container.addView(divider());
             container.addView(buildJournalRow(entries.get(i)));
