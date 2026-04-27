@@ -91,6 +91,7 @@
     <string name="journal_empty_state">No entries yet.\nTap + to write your first entry.</string>
     <string name="journal_saved">Entry saved.</string>
     <string name="journal_deleted">Entry deleted.</string>
+    <string name="check_in_deleted">Check-in deleted.</string>
     <string name="journal_sentiment_positive">Sounds like things are going well — keep reflecting!</string>
     <string name="journal_sentiment_concern_title">We noticed something</string>
     <string name="journal_sentiment_concern_message">It sounds like you might be going through a tough time. You\'re not alone — talking to someone you trust or a mental health professional can help.\n\nIf you\'re in crisis, please reach out to the 988 Suicide &amp; Crisis Lifeline by calling or texting 988.</string>

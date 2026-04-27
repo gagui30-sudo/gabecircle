@@ -31,7 +31,6 @@ import com.google.android.material.textfield.TextInputEditText;
 import edu.illinois.cs.cs124.ay2026.project.data.AppDatabase;
 import edu.illinois.cs.cs124.ay2026.project.data.CheckIn;
 import edu.illinois.cs.cs124.ay2026.project.data.CircleRepository;
-import edu.illinois.cs.cs124.ay2026.project.data.JournalEntry;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -42,11 +41,11 @@ import java.util.Random;
 import java.util.concurrent.Executors;
 
 /**
- * Combined mood check-in and journal screen.
+ * Daily mood check-in screen.
  *
- * <p>The user picks a mood via emoji chips, writes a journal-style reflection,
- * and optionally shares it with their Circle. Submitting saves both a CheckIn
- * record and a JournalEntry so the entry appears in the Journal tab too.
+ * <p>The user picks a mood via emoji chips, writes a reflection, and optionally
+ * shares it with their Circle. Limited to one check-in per day; submitting
+ * shows a completed state with a countdown to the next check-in window.
  */
 public class CheckInFragment extends Fragment {
 
@@ -61,11 +60,6 @@ public class CheckInFragment extends Fragment {
 
     /** Mood scores (1–10) mapped from each chip position. */
     private static final int[] CHIP_SCORES = {2, 4, 6, 8, 10};
-
-    /** Mood labels used when saving a JournalEntry. */
-    private static final String[] MOOD_TAGS = {
-        "Struggling", "Low", "Okay", "Good", "Great"
-    };
 
     private Handler timerHandler;
     private Runnable timerRunnable;
@@ -265,11 +259,8 @@ public class CheckInFragment extends Fragment {
         }
 
         int moodScore = CHIP_SCORES[selectedChipIndex];
-        String moodTag = MOOD_TAGS[selectedChipIndex];
         boolean isShared = shareSwitch.isChecked();
         long timestamp = System.currentTimeMillis();
-        String prompt = currentAiPrompt.isEmpty()
-                ? aiPromptView.getText().toString() : currentAiPrompt;
 
         AppDatabase db = AppDatabase.getInstance(requireContext());
         Executors.newSingleThreadExecutor().execute(() -> {
@@ -280,13 +271,6 @@ public class CheckInFragment extends Fragment {
             checkIn.setShared(isShared);
             db.checkInDao().insert(checkIn);
             CircleRepository.getInstance().updateSharedCheckIn(moodScore, note, isShared, timestamp);
-
-            JournalEntry entry = new JournalEntry();
-            entry.setContent(note);
-            entry.setMoodTag(moodTag);
-            entry.setTimestamp(timestamp);
-            entry.setPrompt(prompt);
-            db.journalEntryDao().insert(entry);
 
             if (isAdded()) {
                 requireActivity().runOnUiThread(() -> {
@@ -545,14 +529,14 @@ public class CheckInFragment extends Fragment {
         View chartCard = view.findViewById(R.id.card_mood_chart);
         MoodChartView chartView = view.findViewById(R.id.mood_chart);
 
-        JournalAdapter journalAdapter = new JournalAdapter();
+        CheckInHistoryAdapter checkInAdapter = new CheckInHistoryAdapter();
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        recycler.setAdapter(journalAdapter);
-        attachSwipeToDeleteHistory(recycler, journalAdapter, view);
+        recycler.setAdapter(checkInAdapter);
+        attachSwipeToDeleteHistory(recycler, checkInAdapter, view);
 
-        // Chart data comes from check-ins (mood scores), entries from journal.
         AppDatabase db = AppDatabase.getInstance(requireContext());
 
+        // Oldest-first list powers the chart; newest-first powers the recycler.
         db.checkInDao().getAll().observe(getViewLifecycleOwner(), checkIns -> {
             if (checkIns != null && checkIns.size() >= 2) {
                 chartView.setData(checkIns);
@@ -562,16 +546,14 @@ public class CheckInFragment extends Fragment {
             }
         });
 
-        db.journalEntryDao()
-                .getAll()
-                .observe(getViewLifecycleOwner(), entries -> {
-                    if (entries != null && !entries.isEmpty()) {
-                        journalAdapter.setEntries(entries);
-                        historySection.setVisibility(View.VISIBLE);
-                    } else {
-                        historySection.setVisibility(View.GONE);
-                    }
-                });
+        db.checkInDao().getAllDescending().observe(getViewLifecycleOwner(), checkIns -> {
+            if (checkIns != null && !checkIns.isEmpty()) {
+                checkInAdapter.setItems(checkIns);
+                historySection.setVisibility(View.VISIBLE);
+            } else {
+                historySection.setVisibility(View.GONE);
+            }
+        });
 
         toggleText.setOnClickListener(v -> {
             if (recycler.getVisibility() == View.VISIBLE) {
@@ -585,7 +567,7 @@ public class CheckInFragment extends Fragment {
     }
 
     private void attachSwipeToDeleteHistory(RecyclerView recycler,
-            JournalAdapter journalAdapter, View root) {
+            CheckInHistoryAdapter checkInAdapter, View root) {
         float density = requireContext().getResources().getDisplayMetrics().density;
 
         ItemTouchHelper.SimpleCallback cb = new ItemTouchHelper.SimpleCallback(
@@ -603,15 +585,15 @@ public class CheckInFragment extends Fragment {
             public void onSwiped(@NonNull RecyclerView.ViewHolder vh, int dir) {
                 int pos = vh.getAdapterPosition();
                 if (pos == RecyclerView.NO_ID) return;
-                JournalEntry entry = journalAdapter.getEntryAt(pos);
+                CheckIn checkIn = checkInAdapter.getItemAt(pos);
                 Executors.newSingleThreadExecutor().execute(() ->
                         AppDatabase.getInstance(requireContext())
-                                .journalEntryDao().delete(entry));
-                Snackbar.make(root, R.string.journal_deleted, Snackbar.LENGTH_LONG)
+                                .checkInDao().delete(checkIn));
+                Snackbar.make(root, R.string.check_in_deleted, Snackbar.LENGTH_LONG)
                         .setAction(R.string.action_undo, v ->
                                 Executors.newSingleThreadExecutor().execute(() ->
                                         AppDatabase.getInstance(requireContext())
-                                                .journalEntryDao().insert(entry)))
+                                                .checkInDao().insert(checkIn)))
                         .show();
             }
 

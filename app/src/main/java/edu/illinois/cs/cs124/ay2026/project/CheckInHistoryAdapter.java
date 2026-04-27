@@ -27,6 +27,10 @@ public class CheckInHistoryAdapter
         notifyDataSetChanged();
     }
 
+    CheckIn getItemAt(int position) {
+        return items.get(position);
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

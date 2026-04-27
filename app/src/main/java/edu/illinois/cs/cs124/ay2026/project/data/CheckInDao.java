@@ -2,6 +2,7 @@ package edu.illinois.cs.cs124.ay2026.project.data;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import java.util.List;
@@ -13,6 +14,10 @@ public interface CheckInDao {
     /** Insert a new check-in. Room generates the primary key automatically. */
     @Insert
     void insert(CheckIn checkIn);
+
+    /** Delete a specific check-in (used by swipe-to-delete in history). */
+    @Delete
+    void delete(CheckIn checkIn);
 
     /** Return all check-ins ordered from oldest to newest, wrapped in LiveData. */
     @Query("SELECT * FROM check_ins ORDER BY timestamp ASC")
