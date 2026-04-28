@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Build;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -19,14 +20,16 @@ import java.util.List;
  */
 public class NotificationHelper {
 
-    public static final String CHANNEL_ID          = "circle_checkin_reminders";
-    public static final String CHANNEL_INACTIVITY  = "circle_inactivity_alerts";
-    public static final String CHANNEL_SUPPORT      = "circle_support_requests";
+    public static final String CHANNEL_ID              = "circle_checkin_reminders";
+    public static final String CHANNEL_INACTIVITY      = "circle_inactivity_alerts";
+    public static final String CHANNEL_SUPPORT         = "circle_support_requests";
+    public static final String CHANNEL_CIRCLE_ACTIVITY = "circle_member_activity";
 
-    static final int NOTIFICATION_ID           = 1001;
-    static final int NOTIFICATION_INACTIVITY   = 1002;
-    static final int NOTIFICATION_SUPPORT_SENT = 1003;
-    static final int NOTIFICATION_SUPPORT_RECV = 1004;
+    static final int NOTIFICATION_ID              = 1001;
+    static final int NOTIFICATION_INACTIVITY      = 1002;
+    static final int NOTIFICATION_SUPPORT_SENT    = 1003;
+    static final int NOTIFICATION_SUPPORT_RECV    = 1004;
+    static final int NOTIFICATION_CIRCLE_ACTIVITY = 1005;
 
     /**
      * Creates all notification channels. Safe to call multiple times — no-op if they already exist.
@@ -56,6 +59,11 @@ public class NotificationHelper {
                 CHANNEL_SUPPORT, "Circle Support", NotificationManager.IMPORTANCE_HIGH);
         support.setDescription("Notifications when a Circle member needs extra support");
         nm.createNotificationChannel(support);
+
+        NotificationChannel activity = new NotificationChannel(
+                CHANNEL_CIRCLE_ACTIVITY, "Circle Activity", NotificationManager.IMPORTANCE_DEFAULT);
+        activity.setDescription("Notifications when Circle members complete their check-ins");
+        nm.createNotificationChannel(activity);
     }
 
     /** Builds and posts the check-in reminder notification. */
@@ -151,5 +159,45 @@ public class NotificationHelper {
                 .build();
         context.getSystemService(NotificationManager.class)
                 .notify(NOTIFICATION_SUPPORT_RECV, recv);
+    }
+
+    /**
+     * Posts a notification when one or more Circle members checked in since the last poll.
+     *
+     * @param checkIns list of [displayName, moodEmoji] pairs — one entry per member
+     */
+    public static void showCircleMemberCheckedIn(Context context, List<String[]> checkIns) {
+        if (checkIns.isEmpty()) return;
+
+        String title, body;
+        if (checkIns.size() == 1) {
+            String name = checkIns.get(0)[0];
+            String mood = checkIns.get(0)[1];
+            title = name + " checked in" + (mood.isEmpty() ? "" : " " + mood);
+            body = name + " completed their check-in. Open the app to see how they're doing.";
+        } else {
+            title = checkIns.size() + " Circle members checked in";
+            List<String> names = new ArrayList<>();
+            for (String[] entry : checkIns) names.add(entry[0]);
+            body = String.join(", ", names) + " have all checked in today.";
+        }
+
+        Intent tapIntent = new Intent(context, MainActivity.class);
+        tapIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        PendingIntent pi = PendingIntent.getActivity(context, 0, tapIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        Notification notification = new NotificationCompat.Builder(context, CHANNEL_CIRCLE_ACTIVITY)
+                .setSmallIcon(R.drawable.ic_check_in)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build();
+
+        context.getSystemService(NotificationManager.class)
+                .notify(NOTIFICATION_CIRCLE_ACTIVITY, notification);
     }
 }

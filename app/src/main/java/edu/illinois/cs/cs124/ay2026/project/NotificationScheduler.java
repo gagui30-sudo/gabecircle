@@ -97,6 +97,23 @@ public class NotificationScheduler {
                 request);
     }
 
+    private static final String ACTIVITY_WORK_TAG = "circle_activity_check";
+
+    /**
+     * Schedules a periodic WorkManager task to poll for new Circle member check-ins every 3 hours.
+     * Safe to call multiple times — KEEP policy means it won't replace an already-scheduled job.
+     */
+    public static void scheduleCircleActivityCheck(Context context) {
+        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
+                CircleActivityCheckWorker.class, 3, TimeUnit.HOURS)
+                .addTag(ACTIVITY_WORK_TAG)
+                .build();
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                ACTIVITY_WORK_TAG,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request);
+    }
+
     private static PendingIntent buildPendingIntent(Context context) {
         Intent intent = new Intent(context, CheckInReminderReceiver.class);
         return PendingIntent.getBroadcast(

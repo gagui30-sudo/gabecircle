@@ -21,6 +21,9 @@ public class CircleApplication extends Application {
         // Schedule the daily inactivity check (no-op if already scheduled; safe to call each launch).
         NotificationScheduler.scheduleInactivityCheck(this);
 
+        // Schedule the 3-hour poll for new Circle member check-ins.
+        NotificationScheduler.scheduleCircleActivityCheck(this);
+
         SharedPreferences prefs = getSharedPreferences(ProfileActivity.PREFS_NAME, MODE_PRIVATE);
 
         // Restore appearance mode.

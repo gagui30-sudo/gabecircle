@@ -21,6 +21,9 @@ import androidx.viewpager2.widget.ViewPager2;
  */
 public class WellnessContainerFragment extends Fragment {
 
+    /** Set by other screens before navigating here to open a specific page (0=Journal, 2=CheckIn). */
+    static int pendingPage = -1;
+
     private ViewPager2 pager;
     private TextView tabJournal, tabToday, tabCheckIn;
 
@@ -55,6 +58,15 @@ public class WellnessContainerFragment extends Fragment {
         tabJournal.setOnClickListener(v -> pager.setCurrentItem(0, true));
         tabToday.setOnClickListener(v   -> pager.setCurrentItem(1, true));
         tabCheckIn.setOnClickListener(v -> pager.setCurrentItem(2, true));
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (pendingPage >= 0 && pager != null) {
+            pager.setCurrentItem(pendingPage, false);
+            pendingPage = -1;
+        }
     }
 
     private void updateTabs(int active) {
